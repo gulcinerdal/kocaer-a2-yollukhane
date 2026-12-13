@@ -375,8 +375,10 @@ function listeyiTemizle() {
 }
 
 function bulutBagla() {
-  let url = document.getElementById("firebaseUrl").value.trim();
-  if (!url) return alert("Lütfen Firebase veritabanı linkini girin.");
+  const SABIT_FB = "https://kocaer-a2-yollukhane-default-rtdb.europe-west1.firebasedatabase.app";
+  let urlInput = document.getElementById("firebaseUrl");
+  let url = (urlInput && urlInput.value.trim()) ? urlInput.value.trim() : SABIT_FB;
+  if (urlInput) urlInput.value = url;
   fbUrl = url;
   localStorage.setItem("kocaer_fb_url", fbUrl);
   let temizUrl = fbUrl.replace(/\/$/, "") + "/kocaerA2.json";
@@ -1902,7 +1904,7 @@ function pwaUygulamaYukle() {
     const input = document.getElementById("firebaseUrl");
     if (input) {
       input.value = SABIT_FIREBASE;
-      localStorage.setItem("kocaer_firebase_url", SABIT_FIREBASE);
+      localStorage.setItem("kocaer_fb_url", SABIT_FIREBASE);
     }
     if (typeof bulutBagla === "function") {
       bulutBagla();
@@ -1918,6 +1920,5 @@ function pwaUygulamaYukle() {
   setTimeout(otomatikBulutBaslat, 600);
 })();
 </script>
-</script>  
 </body>
 </html>
