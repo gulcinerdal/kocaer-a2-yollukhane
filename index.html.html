@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kocaer A2 Haddehanesi - Yollukhane & Akım Şeması Yönetim Sistemi</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style>
+  :root { --kirmizi: #c8102e; --koyu: #1e293b; --gri: #f1f5f9; --sinir: #cbd5e1; }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { margin: 0; background: #e2e8f0; color: #0f172a; font-size: 13px; }
+  .ust-bar { background: #fff; border-bottom: 3px solid var(--kirmizi); padding: 10px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .ust-bar img { height: 90px; width: auto; object-fit: contain; margin: 0px auto 4px auto; display: block; }
+  .baslik-grup h1 { margin: 0; font-size: 19px; color: var(--kirmizi); letter-spacing: 0.4px; }
+  .baslik-grup small { color: #475569; font-weight: 600; }
+  .bulut-alan { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+  .container { max-width: 1420px; margin: 14px auto; padding: 0 12px; }
+  .ozet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .ozet-kutu { background: #fff; padding: 12px; border-radius: 8px; text-align: center; border-top: 4px solid var(--kirmizi); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .ozet-kutu span { display: block; font-size: 24px; font-weight: bold; margin-top: 4px; }
+  .panel { background: #fff; border-radius: 8px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 5px rgba(0,0,0,0.07); }
+  .panel-baslik { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gri); padding-bottom: 8px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+  .panel-baslik h2 { margin: 0; font-size: 15px; color: var(--koyu); }
+  .satir { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  input, select, textarea { padding: 7px 9px; border: 1px solid #94a3b8; border-radius: 5px; font-size: 12.5px; background: #fff; }
+  button { background: var(--kirmizi); color: #fff; border: none; padding: 7px 12px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12px; }
+  button:hover { opacity: 0.9; }
+  .btn-ikincil { background: #334155; }
+  .btn-yesil { background: #15803d; }
+  .btn-turuncu { background: #d97706; }
+  .btn-mavi { background: #0369a1; }
+  .btn-mini { padding: 3px 7px; font-size: 11px; border-radius: 4px; }
+  .kart { border: 1px solid var(--sinir); border-left: 4px solid var(--kirmizi); border-radius: 6px; padding: 10px 12px; margin-bottom: 9px; background: #fafafa; }
+  .env-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+  .env-kart { border: 1px solid var(--sinir); border-radius: 6px; padding: 10px; background: #f8fafc; }
+  .env-kritik { border-color: #dc2626; background: #fef2f2; }
+  .rapor-kart { border: 1px solid var(--sinir); border-left: 4px solid #0369a1; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; background: #f8fafc; }
+  .ortak-input { border: 1px dashed #64748b; background: #fffbeb; padding: 3px 6px; font-size: 11.5px; width: 210px; }
+  table.sema-tablo { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.sema-tablo th, table.sema-tablo td { border: 1px solid #334155; padding: 5px; text-align: center; }
+  table.sema-tablo th { background: #e2e8f0; }
+  @media print { .no-print { display: none !important; } body { background: #fff; } .panel { box-shadow: none; padding: 0; } }
+</style>
+</head>
+<body>
+
+<div class="ust-bar no-print">
+  <img id="kocaerLogo" src="data:image/png;base64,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q+IRLI5FMa+Y5cTxadjC64YHrzVvgi1zZqJ61479TjRFcPz48ejVq5eyK6+8EqNGjcJLL72knq76LShSL7/8Mjp37owuXbqo755//vk47bTTcPnll+PBBx/Ep59+iu1bt6knsiiADz/4EMaMvha9e/bC5V274ZKLLsbFF16EC8+/ABecdz7OP/c8nHfOuTjnrLNx7tnnqPdcftEFF6p1L734EgwaMBA3XHc9xo97DnNnz8EP332/T0R5oVO833jjDdx3330YO3Ysunbtqup47rnnKjvnnHNw9tln46yzzsKZZ565z/g/68/9GDhwIG6++WY89NBDSvRsL842HjcbexlvHjyWQ4YMwTXXXIOrrrpqn/Xs2RODBg1S9bntttv2O46ZTXl6nxTQ559/HsOGDVNl9evXD71791Zmnysay6Xxvf05rU+fPsr69u2r/r/nnnuUoPIGce2116Jbt27qs/Sy0r9PSy87cx2+v+666/DYY48pMU4/Hn8VRERrie2JOh35BxVR9tgzcd7r02FamhJPi51Llgt+Kx+G40jE3UfiXF8uBoc8uCfmw78TUUxKRDG3MIyykjDKi8OoKAyhLOFDWdxCWdxARdJQTXbVbC80UFZsoLzEREVcQ1Xci5VJA6sKLSWiVfEw5iTi+DgWxHuJAF40XbjPmYP7S4uxbv4C7MlourLJ2KlTJ3g8Hmiahry8PDRv3hzDhw9X3tNvwXWi0Sjy8/PhdDpRUFCA+vXrw7IsnH766bj//vuVF7Rrx0689sqruOzSzmjWpClikSiC/kDKQ9cNGF4duuaF5vbA43LD7XRB22telxu62wNT88Ly6vDpBoKWD4lIFMe274AhAwbio0nv46fvf1Ai+sknn+COO+5Qoti0aVMkEgnouq72zeVyKWNd7fqy7jSHw6GWcb1AIIBYLKa+3759e9x1111YunTpfiJqi6oNPbnXX39diXMoFILP54PX691nrEMwGERxcbE6vl999dW+79oCZJdHz5neJAWUdWCdw+GwujnbZhiGMpbL8v1+vzLWncZt2cbPWa9XXnkFzz33HE488US1n6xnepnp5dIOVh6N5zgSieDoo49WN6kXXnhBebB/JUREa0m3zhcjYfqgH1Uf0QINcbeJsO6Hafnh8wfVRcMLnB1FfmcBCuvXRasGDXFKgQuXGH7080dxR6IUT8QK8Umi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">
+  <div class="baslik-grup">
+    <h1>KOCAER HADDECİLİK A.Ş. — A2 YOLLUKHANE</h1>
+    <small>Akım Şemaları, Hazırlama Kasaları, Envanter & Vardiya Takip Sistemi</small>
+  </div>
+  <div class="bulut-alan">
+    <input type="text" id="firebaseUrl" placeholder="Firebase Veritabanı Linki (https://...)" style="width:270px">
+    <button class="btn-yesil" onclick="bulutBagla()">Bulut Bağla</button><button id="btnYetki" onclick="yetkiDegistir()" style="background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:4px;font-weight:bold;cursor:pointer;margin-left:6px">🔒 Salt Okunur (Kilidi Aç)</button><button id="btnSifreDegistir" onclick="sifreDegistir()" style="display:none;background:#0284c7;color:#fff;border:none;padding:6px 10px;border-radius:4px;font-weight:bold;cursor:pointer;margin-left:4px">🔑 PIN/Şifre Yenile</button>
+    <span id="bulutDurum" style="font-size:11px;font-weight:bold;color:#475569">Yerel Mod</span>
+  </div>
+</div>
+
+<div class="container">
+  <div class="ozet-grid no-print">
+    <div class="ozet-kutu" style="border-color:#15803d">Hazırlandı<span id="s1" style="color:#15803d">0</span></div>
+    <div class="ozet-kutu" style="border-color:#d97706">Hazırlıkta<span id="s2" style="color:#d97706">0</span></div>
+    <div class="ozet-kutu" style="border-color:#c8102e">Beklemede<span id="s3" style="color:#c8102e">0</span></div>
+    <div class="ozet-kutu" style="border-color:#0369a1">Envanter Kalemi<span id="s4" style="color:#0369a1">0</span></div>
+  </div>
+
+  <!-- 1. BÖLÜM: AKIM ŞEMALARI & ÜRETİM HAZIRLIK -->
+  <div class="panel">
+    <div class="panel-baslik no-print">
+      <h2>1. Akım Şemaları & Üretim Hazırlık Listesi</h2>
+      <div class="satir" style="margin:0">
+        <select id="envanterMenu" onchange="ciz()" style="min-width:250px;font-weight:bold"></select>
+        <input type="file" id="xlsxDosya" accept=".xlsx,.xls" onchange="xlsxYukle(event)" style="width:230px">
+        <button class="btn-ikincil" onclick="csvIndir()">Excel / CSV İndir</button>
+      </div>
+    </div>
+
+    <div class="satir no-print" style="background:#f8fafc;padding:8px;border-radius:6px;border:1px solid var(--sinir)">
+      <select id="mTip">
+        <option value="Köşebent">Köşebent</option>
+        <option value="NPU">NPU</option>
+        <option value="PFC">PFC</option>
+        <option value="IPE / NPI">IPE / NPI</option>
+        <option value="TH 21">TH 21</option>
+        <option value="K 21-24">K 21-24</option>
+        <option value="Lama">Lama</option>
+        <option value="Hazırlama">Hazırlama</option>
+        <option value="Dik Tezgah Pasoları">Dik Tezgah Pasoları</option>
+        <option value="Hazırlama Giriş-Çıkış Kasaları">Hazırlama Giriş-Çıkış Kasaları</option>
+      </select>
+      <input type="text" id="mEbat" placeholder="Ebat / Seri (Örn: 120 NPU)">
+      <input type="text" id="mPaso" placeholder="Paso / Hadde (Örn: Hadde 3)">
+      <input type="text" id="mGiris" placeholder="Giriş Kasa (Örn: SG-10)">
+      <input type="text" id="mCikis" placeholder="Çıkış / Sıyırıcı (Örn: SIYIRICI)">
+      <input type="text" id="mOrtakNot" placeholder="Ortak Kasa / Şim Notu">
+      <button onclick="manuelEkle()">Listeye Ekle</button>
+    </div>
+
+    <div class="satir no-print">
+      <button class="btn-ikincil" onclick="filtre='Tümü';ciz()">Tümü</button>
+      <button class="btn-yesil" onclick="filtre='Hazırlandı';ciz()">Hazırlandı</button>
+      <button class="btn-turuncu" onclick="filtre='Hazırlıkta';ciz()">Hazırlıkta</button>
+      <button class="btn-ikincil" onclick="filtre='Beklemede';ciz()">Beklemede</button>
+      <input type="text" id="ara" oninput="ciz()" placeholder="Ebat, Hadde No, Yolluk veya Ortak Kasa Ara..." style="flex:1;min-width:220px">
+      <button class="btn-ikincil" onclick="listeyiTemizle()">Listeyi Temizle</button>
+    </div>
+
+    <div id="liste"></div>
+  </div>
+
+  <!-- 2. BÖLÜM: ENVANTER TAKİP KARTI (STOK & ORTAK KASA KONTROL MERKEZİ) -->
+  <div class="panel no-print">
+    <div class="panel-baslik">
+      <h2>2. Envanter Takip Listesi (Stok & Ortak Kasa Kontrolü — Şemalarla Otomatik Senkronize)</h2>
+      <div class="satir" style="margin:0">
+        <select id="envKatFiltre" onchange="envanterCiz()">
+          <option value="TÜMÜ">Tüm Kasa ve Sıyırıcılar</option>
+          <option value="GİRİŞ">Giriş Kasaları</option>
+          <option value="ÇIKIŞ">Çıkış / Sıyırıcı / Konsol</option>
+          <option value="KRİTİK">Stok 0 (Kritik Eksik)</option>
+        </select>
+        <input type="text" id="envAra" oninput="envanterCiz()" placeholder="Kasa / Sıyırıcı adı ara (Örn: SG-10, MÇ-11)...">
+      </div>
+    </div>
+
+    <div class="satir" style="background:#f8fafc;padding:8px;border-radius:6px;border:1px solid var(--sinir)">
+      <select id="yeniEnvTur">
+        <option value="GİRİŞ">Giriş Kasası</option>
+        <option value="ÇIKIŞ">Çıkış / Sıyırıcı / Konsol</option>
+      </select>
+      <input type="text" id="yeniEnvAd" placeholder="Kasa / Sıyırıcı Adı (Örn: SG-10)" style="width:200px">
+      <input type="text" id="yeniEnvOlcu" placeholder="Ölçü / Açıklama (Örn: 90-100 Köş.)" style="width:200px">
+      <input type="number" id="yeniEnvStok" value="1" min="0" style="width:75px" title="Mevcut Stok">
+      <input type="number" id="yeniEnvOrtak" value="0" min="0" style="width:75px" title="Ortak Kasa Adedi">
+      <button class="btn-mavi" onclick="envanterEkle()">Envantere Ekle</button>
+    </div>
+
+    <div id="envanterListe" class="env-grid"></div>
+  </div>
+
+  <!-- 3. BÖLÜM: VARDİYA PERSONEL & GÜNLÜK / HAFTALIK RAPORLAR -->
+  <div class="panel no-print">
+    <div class="panel-baslik">
+      <h2>3. Vardiya Planlama & Günlük / Haftalık Raporlar</h2>
+      <small id="raporModBilgi" style="color:#0369a1;font-weight:bold"></small>
+    </div>
+
+    <div class="satir">
+      <input type="date" id="rTarih">
+      <select id="rVardiya">
+        <option value="08:00 - 16:00 Gündüz">08:00 - 16:00 Gündüz</option>
+        <option value="16:00 - 24:00 Akşam">16:00 - 24:00 Akşam</option>
+        <option value="24:00 - 08:00 Gece">24:00 - 08:00 Gece</option>
+      </select>
+      <select id="rTur">
+        <option value="Günlük Vardiya Raporu">Günlük Vardiya Raporu</option>
+        <option value="Haftalık Yollukhane Raporu">Haftalık Yollukhane Raporu</option>
+      </select>
+      <input type="text" id="rPersonel" placeholder="Vardiya Personelleri (Örn: Eşref, Gülçin)" style="flex:1;min-width:220px">
+    </div>
+    <div class="satir">
+      <textarea id="rMetin" rows="2" placeholder="Vardiyada hazırlanan kasalar, devredilen işler, eksik sıyırıcı veya arıza notları..." style="width:100%"></textarea>
+    </div>
+    <div class="satir">
+      <button id="raporKaydetBtn" class="btn-mavi" onclick="raporKaydet()">Raporu Kaydet</button>
+      <button type="button" class="btn-yesil no-print" onclick="raporResimWhatsApp()" style="margin-left:6px">📸 Raporu Resim İndir / WhatsApp</button>
+      <button id="raporIptalBtn" class="btn-ikincil" onclick="raporFormTemizle()" style="display:none">Düzenlemeyi İptal Et</button>
+    </div>
+
+    <div id="raporListe"></div>
+  </div>
+  <!-- ÖZEL TABLOLAR KARTI: DİK TEZGAH PASOLARI & HAZIRLAMA KASALARI -->
+<div class="panel" style="margin-top:14px;border-top:4px solid #eab308">
+  <div class="panel-baslik">
+    <h2 style="color:#0f172a">Dik Tezgah Pasoları & Hazırlama Giriş-Çıkış Kasaları</h2>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      <button id="btnOzelDik" style="background:#eab308;color:#0f172a" onclick="ozelKartSec('DİK TEZGAH PASOLARI')">Dik Tezgah Pasoları</button>
+      <button id="btnOzelHaz" style="background:#475569;color:#fff" onclick="ozelKartSec('HAZIRLAMA GİRİŞ VE ÇIKIŞ KASALARI')">Hazırlama Giriş-Çıkış Kasaları</button>
+      <label style="background:#1e293b;color:#fff;padding:7px 12px;border-radius:5px;font-weight:600;font-size:12px;cursor:pointer">
+        Excel Yükle <input type="file" accept=".xlsx,.xls" onchange="xlsxYukle(event)" style="display:none">
+      </label>
+    </div>
+  </div>
+  <div id="ozelTabloAlani"></div>
+</div>
+<script>
+let veri = JSON.parse(localStorage.getItem("kocaer_veri") || "[]");
+let envanter = JSON.parse(localStorage.getItem("kocaer_envanter") || "[]");
+let raporlar = JSON.parse(localStorage.getItem("kocaer_raporlar") || "[]");
+let filtre = "Tümü";
+let seciliRevizyon = "";
+let duzenlenenRaporId = null;
+let aktifOzelSekme = "DIK_TEZGAH";
+
+function ozelKartSec(tur) {
+  aktifOzelSekme = (tur === "DİK TEZGAH PASOLARI" || tur === "DIK_TEZGAH") ? "DIK_TEZGAH" : "HAZIRLAMA_KASA";
+  let btnDik = document.getElementById("btnOzelDik");
+  let btnHaz = document.getElementById("btnOzelHaz");
+  if (btnDik && btnHaz) {
+    btnDik.style.background = aktifOzelSekme === "DIK_TEZGAH" ? "#eab308" : "#475569";
+    btnDik.style.color = aktifOzelSekme === "DIK_TEZGAH" ? "#0f172a" : "#fff";
+    btnHaz.style.background = aktifOzelSekme === "HAZIRLAMA_KASA" ? "#eab308" : "#475569";
+    btnHaz.style.color = aktifOzelSekme === "HAZIRLAMA_KASA" ? "#0f172a" : "#fff";
+  }
+  ozelKartCiz();
+}
+
+function ozelKartCiz() {
+  let alan = document.getElementById("ozelTabloAlani");
+  if (!alan) return;
+  let kayitlar = veri.filter(function(x) {
+    if (aktifOzelSekme === "DIK_TEZGAH") {
+      return x.tabloTuru === "DIK_TEZGAH" || (x.seri && x.seri.toUpperCase().includes("DİK TEZGAH"));
+    }
+    return x.tabloTuru === "HAZIRLAMA_KASA" || (x.seri && (x.seri.toUpperCase().includes("HAZIRLAMA") || x.seri.toUpperCase().includes("KASA ÖLÇÜLERİ")));
+  });
+
+  if (kayitlar.length === 0) {
+    alan.innerHTML = '<p style="color:#64748b;text-align:center;font-size:12.5px">Bu sekme için henüz Excel yüklenmedi. Sağ üstteki <b>Excel Yükle</b> butonundan dosyayı seçebilirsiniz.</p>';
+    return;
+  }
+
+  if (aktifOzelSekme === "DIK_TEZGAH") {
+    let gruplar = [];
+    kayitlar.forEach(function(x) {
+      let g = gruplar.find(function(item) { return item.pasoGrup === x.pasoGrup; });
+      if (!g) { g = { pasoGrup: x.pasoGrup || "-", profiller: [] }; gruplar.push(g); }
+      g.profiller.push(x.ebat || "");
+    });
+    let satirHtml = gruplar.map(function(g) {
+      return g.profiller.map(function(prof, idx) {
+        return '<tr>' +
+          (idx === 0 ? '<td rowspan="' + g.profiller.length + '" style="background:#eab308;font-weight:bold;color:#0f172a;width:240px;font-size:12.5px">' + g.pasoGrup + '</td>' : '') +
+          '<td style="font-weight:bold;font-size:13px;background:#fff">' + prof + '</td></tr>';
+      }).join("") + '<tr><td colspan="2" style="background:#84cc16;height:8px;padding:0"></td></tr>';
+    }).join("");
+    alan.innerHTML = '<div style="overflow-x:auto;border:2px solid #1e293b;border-radius:6px;background:#fff">' +
+      '<div style="padding:7px 12px;background:#84cc16;border-bottom:2px solid #1e293b;font-weight:bold;font-size:13.5px">' + (kayitlar[0].semaBaslik || kayitlar[0].seri || "DİK TEZGAH ÜZERİNDE BULUNAN PASOLAR") + '</div>' +
+      '<table class="sema-tablo">' + satirHtml + '</table></div>';
+  } else {
+    let aktifBolum = "";
+    let satirHtml = kayitlar.map(function(x) {
+      let bolumSatiri = "";
+      if (x.bolumBaslik && x.bolumBaslik !== aktifBolum) {
+        aktifBolum = x.bolumBaslik;
+        bolumSatiri = '<tr><td colspan="7" style="background:#e2e8f0;font-weight:bold;font-size:13px;padding:7px">' + aktifBolum + '</td></tr>' +
+          '<tr style="background:#f1f5f9;font-size:11px"><th rowspan="2">SERİ/PROFİL GRUBU</th><th rowspan="2">TEZGAH TANIMI/NO</th><th colspan="2">GİRİŞ KASA ÖLÇÜLERİ</th><th colspan="2">ÇIKIŞ KASA ÖLÇÜLERİ</th><th rowspan="2">ÖZEL TALİMAT / MONTAJ NOTU</th></tr>' +
+          '<tr style="background:#f8fafc;font-size:10.5px"><th>EN</th><th>YÜKSEKLİK</th><th>EN</th><th>YÜKSEKLİK</th></tr>';
+      }
+      if (x.ortadaNot) {
+        return bolumSatiri + '<tr><td style="font-weight:bold;background:#f8fafc">' + (x.seriGrup || "") + '</td><td style="font-weight:bold">' + (x.tezgahNo || "") + '</td><td colspan="5" style="font-weight:bold;background:#fefce8">' + x.ortadaNot + '</td></tr>';
+      }
+      return bolumSatiri + '<tr><td style="font-weight:bold;background:#f8fafc">' + (x.seriGrup || "") + '</td><td style="font-weight:bold">' + (x.tezgahNo || "") + '</td><td style="background:#fef08a;font-weight:bold">' + (x.girisEn || "") + '</td><td style="font-weight:bold">' + (x.girisYuk || "") + '</td><td style="font-weight:bold">' + (x.cikisEn || "") + '</td><td style="font-weight:bold">' + (x.cikisYuk || "") + '</td><td style="font-size:11.5px;text-align:left;padding-left:8px">' + (x.ozelNot || "") + '</td></tr>';
+    }).join("");
+    alan.innerHTML = '<div style="overflow-x:auto;border:2px solid #1e293b;border-radius:6px;background:#fff">' +
+      '<table class="sema-tablo">' + satirHtml + '</table></div>';
+  }
+}
+let fbUrl = localStorage.getItem("kocaer_fb_url") || "";
+document.getElementById("firebaseUrl").value = fbUrl;
+document.getElementById("rTarih").valueAsDate = new Date();
+
+function normalizeAd(ad) {
+  return String(ad || "").trim().toUpperCase();
+}
+
+function envanterGetirVeyaOlustur(ad, tur, olcu) {
+  let temiz = String(ad || "").trim();
+  if (!temiz || temiz === "-") return null;
+  let norm = normalizeAd(temiz);
+  let kayit = envanter.find(function(e) { return normalizeAd(e.ad) === norm && e.tur === tur; });
+  if (!kayit) {
+    kayit = { id: Date.now() + Math.floor(Math.random() * 10000), ad: temiz, tur: tur, olcu: olcu || "", stok: 1, ortak: 0 };
+    envanter.push(kayit);
+  }
+  return kayit;
+}
+
+function envanterBilgiBul(ad, tur) {
+  let norm = normalizeAd(ad);
+  return envanter.find(function(e) { return normalizeAd(e.ad) === norm && e.tur === tur; }) || { stok: 0, ortak: 0 };
+}
+
+function kaydet(bulutaGonder) {
+  if (typeof yetkiliMod !== "undefined" && !yetkiliMod) {
+    alert("Bu işlem için önce üst menüden Yönetici Kilidini açmalısınız!");
+    return;
+  }
+  localStorage.setItem("kocaer_veri", JSON.stringify(veri));
+  localStorage.setItem("kocaer_envanter", JSON.stringify(envanter));
+  localStorage.setItem("kocaer_raporlar", JSON.stringify(raporlar));
+  if (bulutaGonder !== false && fbUrl) {
+    let temizUrl = fbUrl.replace(/\/$/, "") + "/kocaerA2.json";
+    fetch(temizUrl, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ veri: veri, envanter: envanter, raporlar: raporlar, guncelleme: new Date().toISOString() })
+    }).then(function() {
+      document.getElementById("bulutDurum").textContent = "Bulut Senkronize ✓";
+      document.getElementById("bulutDurum").style.color = "#15803d";
+    }).catch(function() {
+      document.getElementById("bulutDurum").textContent = "Bulut Hatası!";
+      document.getElementById("bulutDurum").style.color = "#dc2626";
+    });
+  }
+}
+function listeyiTemizle() {
+  if (typeof yetkiliMod !== "undefined" && !yetkiliMod) {
+    alert("Bu işlem için önce sağ üstten Yönetici Kilidini açmalısınız!");
+    return;
+  }
+  let onayMetni = prompt("DİKKAT! Tüm veriler buluttan kalıcı olarak silinecek.\nOnaylıyorsanız kutuya büyük harflerle SİL yazın:");
+  if (onayMetni !== "SİL") {
+    alert("Silme işlemi iptal edildi, verileriniz güvende.");
+    return;
+  }
+  veri = [];
+  kaydet();
+  ciz();
+  if (typeof ozelKartCiz === "function") ozelKartCiz();
+}
+
+function bulutBagla() {
+  let url = document.getElementById("firebaseUrl").value.trim();
+  if (!url) return alert("Lütfen Firebase veritabanı linkini girin.");
+  fbUrl = url;
+  localStorage.setItem("kocaer_fb_url", fbUrl);
+  let temizUrl = fbUrl.replace(/\/$/, "") + "/kocaerA2.json";
+  fetch(temizUrl)
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      if (data && (data.veri || data.envanter || data.raporlar)) {
+        if (data.veri) veri = data.veri;
+        if (data.envanter) envanter = data.envanter;
+        if (data.raporlar) raporlar = data.raporlar;
+        kaydet(false);
+        ciz(); envanterCiz(); raporCiz();
+        document.getElementById("bulutDurum").textContent = "Buluttan Yüklendi ✓";
+        document.getElementById("bulutDurum").style.color = "#15803d";
+      } else {
+        kaydet(true);
+      }
+    })
+    .catch(function() { alert("Firebase bağlantısı kurulamadı, linki kontrol edin."); });
+}
+
+function xlsxYukle(e) {
+  let dosya = e.target.files[0];
+  if (!dosya) return;
+  let okuyucu = new FileReader();
+  okuyucu.onload = function(ev) {
+    let data = new Uint8Array(ev.target.result);
+    let wb = XLSX.read(data, { type: "array" });
+    let toplamEklendi = 0;
+    let sayfaSayisi = 0;
+
+    wb.SheetNames.forEach(function(sayfaAdi) {
+      let ws = wb.Sheets[sayfaAdi];
+      let satirlar = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+      if (!satirlar || satirlar.length === 0) return;
+
+      let tabloTuru = "AKIM";
+      let anaBaslik = sayfaAdi;
+      let onemliNot = "";
+      let sonDegisiklik = "";
+      let revizyon = "";
+
+      for (let i = 0; i < Math.min(12, satirlar.length); i++) {
+        let hucreler = satirlar[i].map(function(c) { return String(c || "").trim(); }).filter(Boolean);
+        let metin = hucreler.join(" ");
+        let mUpper = metin.toUpperCase();
+
+        if (mUpper.includes("AKIM ŞEMASI") || mUpper.includes("AKIM SEMASI")) {
+          tabloTuru = "AKIM";
+          anaBaslik = hucreler.find(function(h) { return h.toUpperCase().includes("AKIM"); }) || metin;
+        } else if (tabloTuru !== "AKIM" && (mUpper.includes("DİK TEZGAH ÜZERİNDE") || mUpper.includes("DIK TEZGAH UZERINDE") || mUpper.includes("DİK TEZGAH PASOLARI"))) {
+          tabloTuru = "DIK_TEZGAH";
+          anaBaslik = hucreler.find(function(h) { return h.toUpperCase().includes("TEZGAH"); }) || metin;
+        } else if (tabloTuru !== "AKIM" && (mUpper.includes("KASA ÖLÇÜLERİ") || mUpper.includes("KASA OLCULERI") || mUpper.includes("HAZIRLAMA TEZGAHLARI"))) {
+          tabloTuru = "HAZIRLAMA_KASA";
+          anaBaslik = hucreler.find(function(h) { return h.toUpperCase().includes("KASA") || h.toUpperCase().includes("HAZIRLAMA"); }) || metin;
+        }
+
+        if (mUpper.includes("ÖNEMLİ NOT") || mUpper.includes("ONEMLI NOT")) {
+          onemliNot = hucreler.filter(function(h) { return !h.toUpperCase().includes("ÖNEMLİ NOT"); }).join(" - ");
+        }
+        if (mUpper.includes("SON DEĞİŞİKLİK") || mUpper.includes("SON DEGISIKLIK")) {
+          let sonHucre = hucreler[hucreler.length - 1];
+          if (sonHucre && !sonHucre.toUpperCase().includes("DEĞİŞİKLİK")) sonDegisiklik = sonHucre;
+        }
+        if (mUpper.includes("REVİZYON") || mUpper.includes("REVIZYON")) {
+          let revHucre = hucreler[hucreler.length - 1];
+          if (revHucre && !revHucre.toUpperCase().includes("REVİZYON")) revizyon = revHucre;
+        }
+      }
+
+      if (tabloTuru === "DIK_TEZGAH") {
+        veri = veri.filter(function(x) { return x.tabloTuru !== "DIK_TEZGAH"; });
+        let aktifGrup = "";
+        let sayfaEklendi = 0;
+
+        for (let r = 0; r < satirlar.length; r++) {
+          let row = satirlar[r];
+          // C-D sütunları (indeks 2-3): Paso grubu, E-L sütunları (indeks 4-11): Profil adı
+          let grupHucre = [row[2], row[3]].map(function(v) { return String(v || "").trim(); }).filter(Boolean).join(" ");
+          let profilHucre = row.slice(4, 12).map(function(v) { return String(v || "").trim(); }).filter(Boolean).join(" ");
+
+          if (grupHucre && !grupHucre.toUpperCase().includes("DİK TEZGAH")) {
+            aktifGrup = grupHucre;
+          }
+          if (!profilHucre || profilHucre.toUpperCase().includes("DİK TEZGAH")) continue;
+
+          veri.push({
+            id: Date.now() + Math.random(),
+            tabloTuru: "DIK_TEZGAH",
+            seri: "DİK TEZGAH PASOLARI",
+            semaBaslik: anaBaslik,
+            pasoGrup: aktifGrup || "DİK TEZGAH",
+            ebat: profilHucre,
+            durum: "Hazırlandı"
+          });
+          toplamEklendi++;
+          sayfaEklendi++;
+        }
+        if (sayfaEklendi > 0) sayfaSayisi++;
+        aktifOzelSekme = "DIK_TEZGAH";
+      } else if (tabloTuru === "HAZIRLAMA_KASA") {
+        veri = veri.filter(function(x) { return x.tabloTuru !== "HAZIRLAMA_KASA"; });
+        let aktifBolum = anaBaslik;
+        let sayfaEklendi = 0;
+
+        for (let r = 0; r < satirlar.length; r++) {
+          let row = satirlar[r];
+          // B sütunundan (indeks 1) V sütununa (indeks 21) kadar boş olmayan hücreleri sırayla al
+          let hucreler = [];
+          for (let c = 1; c <= 21; c++) {
+            let val = String(row[c] || "").trim();
+            if (val !== "") hucreler.push(val);
+          }
+          if (hucreler.length === 0) continue;
+
+          let satirMetni = hucreler.join(" ").toUpperCase();
+          if (satirMetni.includes("SERİ/PROFİL") || satirMetni.includes("TEZGAH TANIMI") || satirMetni === "EN YÜKSEKLİK EN YÜKSEKLİK") continue;
+
+          // Bölüm başlığı satırı (tek hücrede KASA ÖLÇÜLERİ VE YÖNERGELERİ yazan satır)
+          if (hucreler.length === 1 && satirMetni.includes("KASA ÖLÇÜLERİ")) {
+            aktifBolum = hucreler[0];
+            continue;
+          }
+
+          let seriGrup = hucreler[0] || "";
+          let tezgahNo = hucreler[1] || "";
+          if (!seriGrup || !tezgahNo) continue;
+
+          // W-6 gibi tüm satıra yayılmış özel kural satırı (3 hücreli: Seri, Tezgah, Ortak Açıklama)
+          if (hucreler.length === 3) {
+            veri.push({
+              id: Date.now() + Math.random(),
+              tabloTuru: "HAZIRLAMA_KASA",
+              seri: "HAZIRLAMA GİRİŞ VE ÇIKIŞ KASALARI",
+              bolumBaslik: aktifBolum,
+              seriGrup: seriGrup,
+              tezgahNo: tezgahNo,
+              ortadaNot: hucreler[2],
+              durum: "Hazırlandı"
+            });
+            toplamEklendi++;
+            sayfaEklendi++;
+          } else if (hucreler.length >= 6) {
+            veri.push({
+              id: Date.now() + Math.random(),
+              tabloTuru: "HAZIRLAMA_KASA",
+              seri: "HAZIRLAMA GİRİŞ VE ÇIKIŞ KASALARI",
+              bolumBaslik: aktifBolum,
+              seriGrup: seriGrup,
+              tezgahNo: tezgahNo,
+              girisEn: hucreler[2] || "-",
+              girisYuk: hucreler[3] || "-",
+              cikisEn: hucreler[4] || "-",
+              cikisYuk: hucreler[5] || "-",
+              ozelNot: hucreler.slice(6).join(" "),
+              durum: "Hazırlandı"
+            });
+            toplamEklendi++;
+            sayfaEklendi++;
+          }
+        }
+        if (sayfaEklendi > 0) sayfaSayisi++;
+        aktifOzelSekme = "HAZIRLAMA_KASA";
+      } else {
+        // STANDART AKIM ŞEMASI OKUMA
+        let sayfaEklendi = 0;
+        for (let r = 0; r < satirlar.length; r++) {
+          let row = satirlar[r];
+          let c0 = String(row[0] || "").trim();
+          let c1 = String(row[1] || "").trim();
+          let c2 = String(row[2] || "").trim();
+          let c3 = String(row[3] || "").trim();
+          let c4 = String(row[4] || "").trim();
+          let c5 = String(row[5] || "").trim();
+          let c6 = String(row[6] || "").trim();
+          let c7 = String(row[7] || "").trim();
+          let c8 = String(row[8] || "").trim();
+          let c9 = String(row[9] || "").trim();
+          let c10 = String(row[10] || "").trim();
+
+          let ust = (c0 + " " + c1 + " " + c2).toUpperCase();
+          if (!c0 && !c1 && !c2) continue;
+          if (ust.includes("AKIM ŞEMASI") || ust.includes("ÖNEMLİ NOT") || ust.includes("HAZIRLAMA") || ust.includes("HADDE NO") || ust.includes("MALZEME ÖLÇÜSÜ")) continue;
+          if (c0.toUpperCase() === "GİRİŞ" || c0.toUpperCase() === "ÇIKIŞ") continue;
+
+          veri.push({
+            id: Date.now() + Math.random(),
+            tabloTuru: "AKIM",
+            seri: anaBaslik,
+            semaBaslik: anaBaslik,
+            onemliNot: onemliNot,
+            sonDegisiklik: sonDegisiklik,
+            revizyon: revizyon,
+            haddeNo: c0,
+            malzemeOlcusu: c1,
+            yollukAdi: c2,
+            statikOlcusu: c3,
+            statikPoz: c4,
+            statikArasi: c5,
+            onNozulArasi: c6,
+            makaraPozNo: c7,
+            makaraArasi: c8,
+            ceviriciAcisi: c9,
+            aciklama: c10,
+            ebat: anaBaslik,
+            paso: c0,
+            giris: c2.toUpperCase().includes("GİRİŞ") ? c2 : "",
+            cikis: (c2.toUpperCase().includes("ÇIKIŞ") || c2.toUpperCase().includes("SIYIRICI")) ? c2 : "",
+            ortak: c10,
+            durum: "Beklemede"
+          });
+
+          if (c2) {
+            let u = c2.toUpperCase();
+            if (u.includes("SIYIRICI")) envanterGetirVeyaOlustur(c2, "SIYIRICI", c1);
+            else if (u.includes("ÇIKIŞ") || u.includes("CIKIS")) envanterGetirVeyaOlustur(c2, "ÇIKIŞ", c1);
+            else if (u.includes("GİRİŞ") || u.includes("GIRIS")) envanterGetirVeyaOlustur(c2, "GİRİŞ", c1);
+          }
+          toplamEklendi++;
+          sayfaEklendi++;
+        }
+        if (sayfaEklendi > 0) sayfaSayisi++;
+      }
+    });
+
+    kaydet();
+    ciz();
+    if (typeof ozelKartSec === "function") ozelKartSec(aktifOzelSekme);
+    alert(dosya.name + " dosyasından " + sayfaSayisi + " sayfa (" + toplamEklendi + " satır) aktarıldı!");
+    e.target.value = "";
+  };
+  okuyucu.readAsArrayBuffer(dosya);
+}
+function ciz() {
+  let guncelVeri = veri.filter(function(x) { return !x.eskiMi && (!x.tabloTuru || x.tabloTuru === "AKIM"); });
+  document.getElementById("s1").textContent = guncelVeri.filter(function(x) { return x.durum === "Hazırlandı"; }).length;
+  document.getElementById("s2").textContent = guncelVeri.filter(function(x) { return x.durum === "Hazırlıkta"; }).length;
+  document.getElementById("s3").textContent = guncelVeri.filter(function(x) { return x.durum === "Beklemede"; }).length;
+
+  let envMenu = document.getElementById("envanterMenu");
+  let mevcutSecim = envMenu.value || "TÜMÜ";
+  let seriler = [];
+  veri.forEach(function(x) { if (x.seri && seriler.indexOf(x.seri) === -1) seriler.push(x.seri); });
+
+  let sabitSecenekler = '<option value="TÜMÜ">Tüm Envanter ve Üretim Listesi</option>' +
+    '<option value="Köşebent">Kategori: Köşebent</option>' +
+    '<option value="NPU">Kategori: NPU</option>' +
+    '<option value="PFC">Kategori: PFC</option>' +
+    '<option value="IPE / NPI">Kategori: IPE / NPI</option>' +
+    '<option value="TH 21">Kategori: TH 21</option>' +
+    '<option value="K 21-24">Kategori: K 21-24</option>' +
+    '<option value="Lama">Kategori: Lama</option>' +
+    '<option value="Dik Tezgah Pasoları">Kategori: Dik Tezgah Pasoları</option>' +
+    '<option value="Hazırlama Giriş-Çıkış Kasaları">Kategori: Hazırlama Giriş-Çıkış Kasaları</option>';
+  let seriSecenekler = seriler.map(function(s) {
+    let etiket = (s === "DİK TEZGAH PASOLARI" || s === "HAZIRLAMA GİRİŞ VE ÇIKIŞ KASALARI") ? s : ("Akım Şeması: " + s);
+    return '<option value="SERI:' + s + '">' + etiket + '</option>';
+  }).join("");
+  envMenu.innerHTML = sabitSecenekler + seriSecenekler;
+  if ([].slice.call(envMenu.options).some(function(o) { return o.value === mevcutSecim; })) envMenu.value = mevcutSecim;
+
+  let kat = envMenu.value;
+  let listeEl = document.getElementById("liste");
+
+  if (kat === "TÜMÜ") {
+    listeEl.innerHTML = '<div style="padding:14px;background:#f1f5f9;border:1px dashed #94a3b8;border-radius:6px;color:#334155;text-align:center;font-weight:bold;">👆 Görüntülemek istediğiniz ebadı / akım şemasını yukarıdaki listeden seçin.</div>';
+    if (typeof ozelKartCiz === "function") ozelKartCiz();
+    return;
+  }
+
+  if (kat === "Dik Tezgah Pasoları" && seriler.indexOf("DİK TEZGAH PASOLARI") !== -1) kat = "SERI:DİK TEZGAH PASOLARI";
+  if (kat === "Hazırlama Giriş-Çıkış Kasaları" && seriler.indexOf("HAZIRLAMA GİRİŞ VE ÇIKIŞ KASALARI") !== -1) kat = "SERI:HAZIRLAMA GİRİŞ VE ÇIKIŞ KASALARI";
+
+  if (kat.startsWith("SERI:")) {
+    let seciliSeri = kat.replace("SERI:", "");
+    let seriTumSatirlar = veri.filter(function(x) { return x.seri === seciliSeri; });
+    let q = (document.getElementById("ara").value || "").toLowerCase();
+
+    if (seriTumSatirlar.length > 0 && seriTumSatirlar[0].tabloTuru === "DIK_TEZGAH") {
+      let l = q ? seriTumSatirlar.filter(function(x) { return (x.pasoGrup + " " + x.ebat).toLowerCase().includes(q); }) : seriTumSatirlar;
+      let gruplar = [];
+      l.forEach(function(x) {
+        let g = gruplar.find(function(item) { return item.pasoGrup === x.pasoGrup; });
+        if (!g) { g = { pasoGrup: x.pasoGrup, profiller: [] }; gruplar.push(g); }
+        g.profiller.push(x.ebat);
+      });
+
+      let satirHtml = gruplar.map(function(g) {
+        return g.profiller.map(function(prof, idx) {
+          return '<tr>' +
+            (idx === 0 ? '<td rowspan="' + g.profiller.length + '" style="background:#eab308;font-weight:bold;color:#0f172a;width:240px;font-size:12.5px">' + g.pasoGrup + '</td>' : '') +
+            '<td style="font-weight:bold;font-size:13px;background:#fff">' + prof + '</td>' +
+          '</tr>';
+        }).join("") + '<tr><td colspan="2" style="background:#84cc16;height:8px;padding:0"></td></tr>';
+      }).join("");
+
+      listeEl.innerHTML = '<div style="overflow-x:auto;border:2px solid #1e293b;border-radius:6px;background:#fff;max-width:850px;margin:0 auto">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#84cc16;border-bottom:2px solid #1e293b">' +
+          '<b style="font-size:14px;color:#0f172a">' + (seriTumSatirlar[0].semaBaslik || "DİK TEZGAH ÜZERİNDE BULUNAN PASOLAR") + '</b>' +
+          '<button class="btn-mini btn-ikincil no-print" onclick="window.print()">Yazdır</button>' +
+        '</div>' +
+        '<table class="sema-tablo">' + satirHtml + '</table>' +
+      '</div>';
+      return;
+    }
+
+    if (seriTumSatirlar.length > 0 && seriTumSatirlar[0].tabloTuru === "HAZIRLAMA_KASA") {
+      let l = q ? seriTumSatirlar.filter(function(x) { return (x.seriGrup + " " + x.tezgahNo + " " + x.ortadaNot + " " + x.ozelNot).toLowerCase().includes(q); }) : seriTumSatirlar;
+      let aktifBolum = "";
+      let satirHtml = l.map(function(x) {
+        let bolumSatiri = "";
+        if (x.bolumBaslik && x.bolumBaslik !== aktifBolum) {
+          aktifBolum = x.bolumBaslik;
+          bolumSatiri = '<tr><td colspan="7" style="background:#e2e8f0;font-weight:bold;font-size:13.5px;padding:7px;color:#0f172a">' + aktifBolum + '</td></tr>' +
+            '<tr style="background:#f1f5f9;font-size:11px"><th rowspan="2">SERİ/PROFİL GRUBU</th><th rowspan="2">TEZGAH TANIMI/NO</th><th colspan="2">GİRİŞ KASA ÖLÇÜLERİ</th><th colspan="2">ÇIKIŞ KASA ÖLÇÜLERİ</th><th rowspan="2">ÖZEL TALİMAT / MONTAJ NOTU</th></tr>' +
+            '<tr style="background:#f8fafc;font-size:10.5px"><th>EN</th><th>YÜKSEKLİK</th><th>EN</th><th>YÜKSEKLİK</th></tr>';
+        }
+        if (x.ortadaNot) {
+          return bolumSatiri + '<tr><td style="font-weight:bold;background:#f8fafc">' + x.seriGrup + '</td><td style="font-weight:bold">' + x.tezgahNo + '</td><td colspan="5" style="font-weight:bold;background:#fefce8;color:#1e293b">' + x.ortadaNot + '</td></tr>';
+        }
+        return bolumSatiri + '<tr><td style="font-weight:bold;background:#f8fafc">' + x.seriGrup + '</td><td style="font-weight:bold">' + x.tezgahNo + '</td><td style="background:#fef08a;font-weight:bold;font-size:13px">' + x.girisEn + '</td><td style="font-weight:bold;font-size:13px">' + x.girisYuk + '</td><td style="font-weight:bold;font-size:13px">' + x.cikisEn + '</td><td style="font-weight:bold;font-size:13px">' + x.cikisYuk + '</td><td style="font-size:11.5px;text-align:left;padding-left:8px">' + (x.ozelNot || "") + '</td></tr>';
+      }).join("");
+
+      listeEl.innerHTML = '<div style="overflow-x:auto;border:2px solid #1e293b;border-radius:6px;background:#fff">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#f8fafc;border-bottom:2px solid #1e293b">' +
+          '<b style="color:#c8102e;font-size:15px">KOCAER HADDECİLİK A.Ş. — HAZIRLAMA TEZGAHLARI KASA ÖLÇÜLERİ</b>' +
+          '<button class="btn-mini btn-ikincil no-print" onclick="window.print()">Yazdır</button>' +
+        '</div>' +
+        '<table class="sema-tablo">' + satirHtml + '</table>' +
+      '</div>';
+      return;
+    }
+
+    let sayfalar = [];
+    seriTumSatirlar.forEach(function(x) {
+      let sAd = x.sayfaAdi || "EN GÜNCEL";
+      if (!sayfalar.some(function(p) { return p.sayfaAdi === sAd; })) {
+        sayfalar.push({ sayfaAdi: sAd, etiket: x.revizyonEtiketi || sAd, eskiMi: !!x.eskiMi });
+      }
+    });
+
+    if (!sayfalar.some(function(p) { return p.sayfaAdi === seciliRevizyon; })) {
+      let varsayilan = sayfalar.find(function(p) { return !p.eskiMi; }) || sayfalar[0];
+      seciliRevizyon = varsayilan ? varsayilan.sayfaAdi : "";
+    }
+
+    let l = seriTumSatirlar.filter(function(x) { return (x.sayfaAdi || "EN GÜNCEL") === seciliRevizyon; });
+    if (filtre !== "Tümü") l = l.filter(function(x) { return x.durum === filtre; });
+    if (q) l = l.filter(function(x) { return (x.tip + " " + x.ebat + " " + x.paso + " " + x.giris + " " + x.cikis + " " + (x.ortakNot || "")).toLowerCase().includes(q); });
+
+    if (l.length > 0) {
+      let ilk = l[0];
+      let eskiRevizyonMu = !!ilk.eskiMi;
+      let revizyonSecenekleri = sayfalar.map(function(p) {
+        let sel = p.sayfaAdi === seciliRevizyon ? " selected" : "";
+        let onEk = p.eskiMi ? "ESKİ SAYFA: " : "GÜNCEL: ";
+        return '<option value="' + p.sayfaAdi.replace(/"/g, "&quot;") + '"' + sel + '>' + onEk + p.etiket + '</option>';
+      }).join("");
+
+      let satirHtml = l.map(function(x) {
+        if (x.bypass) return '<tr style="background:#cbd5e1;font-weight:bold"><td>' + x.haddeNo + '</td><td>' + x.ebat + '</td><td colspan="10" style="font-size:13px">' + x.giris + '</td></tr>';
+        let gBilgi = envanterBilgiBul(x.giris, "GİRİŞ");
+        let cBilgi = envanterBilgiBul(x.cikis, "ÇIKIŞ");
+        let arka = eskiRevizyonMu ? "#fffbeb" : (x.durum === "Hazırlandı" ? "#dcfce7" : (x.durum === "Hazırlıkta" ? "#fef9c3" : "#ffffff"));
+        return '<tr style="background:' + arka + '"><td rowspan="2" style="font-weight:bold;font-size:14px">' + x.haddeNo + '</td><td style="font-weight:bold">' + (x.malzemeUst || "-") + '</td><td style="font-size:11px;font-weight:bold;background:#f1f5f9">GİRİŞ</td><td style="font-weight:bold">' + x.giris + '<br><small style="color:#0369a1">(Envanter Stok: ' + gBilgi.stok + ' | Ortak: ' + gBilgi.ortak + ')</small></td><td>' + (x.statikOlcuUst || "") + '</td><td>' + (x.statikPozUst || "") + '</td><td style="font-weight:bold">' + (x.statikArasiUst || "") + '</td><td>' + (x.onNozul || "") + '</td><td style="font-weight:bold">' + (x.makaraPoz || "") + '</td><td style="font-size:11px">' + (x.aciklamaUst || "") + '</td><td rowspan="2" class="no-print"><input type="text" class="ortak-input" value="' + (x.ortakNot || "").replace(/"/g, "&quot;") + '" onchange="ortakNotGuncelle(' + x.id + ',this.value)" placeholder="Ortak kasa / şim notu..."></td><td rowspan="2" class="no-print" style="white-space:nowrap"><button class="btn-mini btn-turuncu" onclick="durumYap(' + x.id + ',\'Hazırlıkta\')">Hazırlıkta</button> <button class="btn-mini btn-yesil" onclick="durumYap(' + x.id + ',\'Hazırlandı\')">Hazırlandı</button></td></tr>' +
+          '<tr style="background:' + arka + '"><td style="font-size:11px">' + (x.malzemeAlt || "") + '</td><td style="font-size:11px;font-weight:bold;background:#e2e8f0">ÇIKIŞ</td><td style="font-weight:bold">' + x.cikis + '<br><small style="color:#0369a1">(Envanter Stok: ' + cBilgi.stok + ' | Ortak: ' + cBilgi.ortak + ')</small></td><td>' + (x.statikOlcuAlt || "") + '</td><td>' + (x.statikPozAlt || "") + '</td><td style="font-weight:bold">' + (x.statikArasiAlt || "") + '</td><td colspan="3" style="font-size:11px">' + (x.aciklamaAlt || "") + '</td></tr>';
+      }).join("");
+
+      listeEl.innerHTML = '<div style="overflow-x:auto;border:2px solid ' + (eskiRevizyonMu ? '#d97706' : '#1e293b') + ';border-radius:6px;background:#fff">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:2px solid #1e293b;background:' + (eskiRevizyonMu ? '#fef3c7' : '#f8fafc') + ';flex-wrap:wrap;gap:8px">' +
+          '<div><b style="color:#c8102e;font-size:15px">KOCAER HADDECİLİK A.Ş.</b>' + (eskiRevizyonMu ? '<br><small style="color:#b45309;font-weight:bold">⚠ ESKİ REVİZYON KARŞILAŞTIRMA GÖRÜNÜMÜ</small>' : '') + '</div>' +
+          '<div style="text-align:center"><div style="font-size:12px;font-weight:bold;color:#334155">' + (ilk.hazirlama || "") + '</div><div style="font-size:18px;font-weight:bold;color:#0f172a">' + (ilk.semaBaslik || ilk.seri) + '</div></div>' +
+          '<div class="no-print" style="text-align:right"><select onchange="seciliRevizyon=this.value;ciz()" style="background:' + (eskiRevizyonMu ? '#d97706' : '#15803d') + ';color:#fff;font-weight:bold;font-size:11.5px;padding:4px 8px;border:none;border-radius:4px;cursor:pointer">' + revizyonSecenekleri + '</select><br>' +
+            (!eskiRevizyonMu ? '<button class="btn-mini btn-yesil" style="margin-top:4px" onclick="tumSemaDurumYap(\'' + ilk.seri.replace(/'/g, "\\'") + '\',\'Hazırlandı\')">Tüm Şemayı Hazırlandı Yap</button> ' : '') +
+            '<button class="btn-mini btn-ikincil" style="margin-top:4px" onclick="window.print()">Yazdır</button></div>' +
+        '</div>' +
+        '<table class="sema-tablo"><tr><th>HADDE NO</th><th>MALZEME ÖLÇÜSÜ</th><th>YÖN</th><th>YOLLUK ADI (ENVANTER)</th><th>STATİK ÖLÇÜ</th><th>STATİK POZ</th><th>STATİK ARASI</th><th>ÖN NOZUL</th><th>MAKARA POZ</th><th>AÇIKLAMA / ŞİM</th><th class="no-print">ORTAK KASA NOTU</th><th class="no-print">DURUM</th></tr>' +
+          satirHtml + (ilk.genelNot ? '<tr><td colspan="12" style="padding:8px;font-weight:bold;font-size:13px;background:#fef2f2;color:#991b1b">' + ilk.genelNot + '</td></tr>' : '') +
+        '</table></div>';
+      ozelKartCiz();  
+      return;
+    }
+  }
+
+  let l = kat === "TÜMÜ" ? guncelVeri : guncelVeri.filter(function(x) { return x.tip === kat; });
+  if (filtre !== "Tümü") l = l.filter(function(x) { return x.durum === filtre; });
+  let q = (document.getElementById("ara").value || "").toLowerCase();
+  if (q) l = l.filter(function(x) { return (x.tip + " " + x.ebat + " " + x.paso + " " + x.giris + " " + x.cikis + " " + (x.ortakNot || "")).toLowerCase().includes(q); });
+
+  listeEl.innerHTML = l.map(function(x) {
+    let gBilgi = envanterBilgiBul(x.giris, "GİRİŞ");
+    let cBilgi = envanterBilgiBul(x.cikis, "ÇIKIŞ");
+    return '<div class="kart"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><b style="color:#c8102e;font-size:14px">' + x.tip + ' • ' + x.ebat + ' (' + x.paso + ')</b><span><b>[' + x.durum + ']</b></span></div><div style="margin:6px 0;line-height:1.6"><b>Giriş Kasa:</b> ' + x.giris + ' <span style="color:#0369a1;font-weight:bold">(Envanter Stok: ' + gBilgi.stok + ' | Ortak Kasa: ' + gBilgi.ortak + ')</span><br><b>Çıkış / Sıyırıcı:</b> ' + x.cikis + ' <span style="color:#0369a1;font-weight:bold">(Envanter Stok: ' + cBilgi.stok + ' | Ortak Kasa: ' + cBilgi.ortak + ')</span></div><div class="satir" style="margin-bottom:4px"><label style="font-size:11.5px;font-weight:bold">Ortak Kasa / Şim Notu:</label><input type="text" class="ortak-input" style="flex:1" value="' + (x.ortakNot || "").replace(/"/g, "&quot;") + '" onchange="ortakNotGuncelle(' + x.id + ',this.value)" placeholder="Örn: 100 NPU ile ortak sıyırıcı kullanıyor..."><button class="btn-mini btn-ikincil" onclick="durumYap(' + x.id + ',\'Beklemede\')">Beklemede</button><button class="btn-mini btn-turuncu" onclick="durumYap(' + x.id + ',\'Hazırlıkta\')">Hazırlıkta</button><button class="btn-mini btn-yesil" onclick="durumYap(' + x.id + ',\'Hazırlandı\')">Hazırlandı</button><button class="btn-mini" onclick="sil(' + x.id + ')">Sil</button></div></div>';
+  }).join("") || '<p style="color:#64748b;text-align:center">Henüz kayıt yok. Yukarıdan akım şeması Excel dosyası seçebilir veya manuel ekleyebilirsiniz.</p>';
+}
+function xlsxYukle(e) {
+  let f = e.target.files[0]; if (!f) return;
+  let r = new FileReader();
+  r.onload = function(ev) {
+    let wb = XLSX.read(ev.target.result, { type: "binary" });
+    let eklenen = 0;
+
+    let sayfaBilgileri = wb.SheetNames.map(function(sayfaAdi, sayfaIdx) {
+      let ws = wb.Sheets[sayfaAdi];
+      let satirlar = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+      let sUpper = sayfaAdi.toUpperCase();
+      let anaBaslik = "", hazirlamaBilgi = "", tarihBilgi = "";
+      let tabloTuru = "AKIM";
+      let dosyaAdiUpper = f.name.toUpperCase();
+if (dosyaAdiUpper.includes("DİK") || dosyaAdiUpper.includes("DIK")) tabloTuru = "DIK_TEZGAH";
+else if (dosyaAdiUpper.includes("HAZIRLAMA") || dosyaAdiUpper.includes("KASA")) tabloTuru = "HAZIRLAMA_KASA";
+
+      for (let i = 0; i < Math.min(8, satirlar.length); i++) {
+        let hucreler = satirlar[i].map(function(c) { return String(c || "").replace(/\s+/g, " ").trim(); }).filter(Boolean);
+        let metin = hucreler.join(" ");
+        let mUpper = metin.toUpperCase();
+
+        if (tabloTuru === "AKIM" && (mUpper.includes("AKIM ŞEMASI") || mUpper.includes("AKIM SEMASI"))) {
+          tabloTuru = "AKIM";
+          let bulunan = hucreler.find(function(h) { return h.toUpperCase().includes("AKIM"); });
+          anaBaslik = bulunan || metin;
+        } else if (mUpper.includes("DİK TEZGAH ÜZERİNDE") || mUpper.includes("DIK TEZGAH UZERINDE") || mUpper.includes("DİK TEZGAH PASOLARI")) {
+          tabloTuru = "DIK_TEZGAH";
+          anaBaslik = hucreler.find(function(h) { return h.toUpperCase().includes("TEZGAH"); }) || metin;
+        } else if (mUpper.includes("HAZIRLAMA TEZGAHLARI") || mUpper.includes("KASA ÖLÇÜLERİ") || mUpper.includes("KASA OLCULERI")) {
+          tabloTuru = "HAZIRLAMA_KASA";
+          anaBaslik = hucreler.find(function(h) { return h.toUpperCase().includes("HAZIRLAMA"); }) || metin;
+        }
+
+        if (tabloTuru === "AKIM" && mUpper.includes("HAZIRLAMA")) {
+          let hBulunan = hucreler.find(function(h) { return h.toUpperCase().includes("HAZIRLAMA"); });
+          hazirlamaBilgi = hBulunan || metin;
+        }
+        hucreler.forEach(function(h) {
+          if (/^\d{1,2}\.\d{1,2}\.\d{2,4}$/.test(h)) tarihBilgi = h;
+        });
+      }
+
+      let hamAd = "";
+      if (tabloTuru === "DIK_TEZGAH") {
+        hamAd = "DİK TEZGAH PASOLARI";
+      } else if (tabloTuru === "HAZIRLAMA_KASA") {
+        hamAd = "HAZIRLAMA GİRİŞ VE ÇIKIŞ KASALARI";
+      } else {
+        hamAd = anaBaslik
+          ? anaBaslik.replace(/HADDE\s*-?\s*YOLLUK\s*AKIM\s*ŞEMASI/gi, "").replace(/AKIM\s*ŞEMASI/gi, "").trim()
+          : sayfaAdi.replace(/EN\s*GÜNCEL|GÜNCEL|ESKİ\s*\d*|ESKI\s*\d*/gi, "").trim();
+      }
+
+      let eskiMi = tabloTuru === "AKIM" && (sUpper.includes("ESKİ") || sUpper.includes("ESKI") || sUpper.includes("AA") ||
+        (sayfaIdx > 0 && !sUpper.includes("GÜNCEL") && !sUpper.includes("GUNCEL")));
+
+      return { sayfaAdi: sayfaAdi, satirlar: satirlar, anaBaslik: anaBaslik, hazirlamaBilgi: hazirlamaBilgi, tarihBilgi: tarihBilgi, hamAd: hamAd, eskiMi: eskiMi, tabloTuru: tabloTuru };
+    }).filter(function(p) { return p.satirlar.length > 0 && p.hamAd; });
+
+    if (!sayfaBilgileri.length) return alert("Bu Excel dosyasında okunabilir tablo bulunamadı.");
+
+    let guncelSayfa = sayfaBilgileri.find(function(p) { return !p.eskiMi; }) || sayfaBilgileri[0];
+    let ortakSeriAdi = guncelSayfa.hamAd;
+
+    sayfaBilgileri.forEach(function(p) {
+      let sayfaAdi = p.sayfaAdi;
+      let satirlar = p.satirlar;
+      let eskiMi = p.eskiMi;
+      let revizyonEtiketi = sayfaAdi.trim() + (p.tarihBilgi ? " (" + p.tarihBilgi + ")" : "");
+
+      if (p.tabloTuru === "DIK_TEZGAH") {
+        veri = veri.filter(function(x) { return x.seri !== ortakSeriAdi; });
+        let aktifPaso = "";
+        for (let i = 0; i < satirlar.length; i++) {
+          let hucreler = satirlar[i].map(function(c) { return String(c || "").replace(/\s+/g, " ").trim(); }).filter(Boolean);
+          if (!hucreler.length) continue;
+          if (hucreler.join(" ").toUpperCase().includes("DİK TEZGAH ÜZERİNDE")) continue;
+
+          if (hucreler.length >= 2) {
+            aktifPaso = hucreler[0];
+            let profil = hucreler.slice(1).join(" ");
+            veri.push({ id: Date.now() + eklenen, tip: "Dik Tezgah Pasoları", seri: ortakSeriAdi, tabloTuru: "DIK_TEZGAH", sayfaAdi: sayfaAdi.trim(), revizyonEtiketi: revizyonEtiketi, eskiMi: false, semaBaslik: p.anaBaslik || ortakSeriAdi, pasoGrup: aktifPaso, ebat: profil, paso: aktifPaso, giris: aktifPaso, cikis: profil, durum: "Hazırlandı", ortakNot: "" });
+            eklenen++;
+          } else if (hucreler.length === 1 && aktifPaso) {
+            veri.push({ id: Date.now() + eklenen, tip: "Dik Tezgah Pasoları", seri: ortakSeriAdi, tabloTuru: "DIK_TEZGAH", sayfaAdi: sayfaAdi.trim(), revizyonEtiketi: revizyonEtiketi, eskiMi: false, semaBaslik: p.anaBaslik || ortakSeriAdi, pasoGrup: aktifPaso, ebat: hucreler[0], paso: aktifPaso, giris: aktifPaso, cikis: hucreler[0], durum: "Hazırlandı", ortakNot: "" });
+            eklenen++;
+          }
+        }
+        return;
+      }
+
+      if (p.tabloTuru === "HAZIRLAMA_KASA") {
+        veri = veri.filter(function(x) { return x.seri !== ortakSeriAdi; });
+        let aktifBolum = "HADDEHANE HAZIRLAMA TEZGAHLARI KASA ÖLÇÜLERİ VE YÖNERGELERİ";
+        for (let i = 0; i < satirlar.length; i++) {
+          let temiz = satirlar[i].map(function(c) { return String(c || "").replace(/\s+/g, " ").trim(); }).filter(Boolean);
+          if (!temiz.length) continue;
+          let birlesikUpper = temiz.join(" ").toUpperCase();
+          if (birlesikUpper.includes("KASA ÖLÇÜLERİ VE YÖNERGELERİ") || birlesikUpper.includes("KASA OLCULERI")) { aktifBolum = temiz[0]; continue; }
+          if (birlesikUpper.includes("SERİ/PROFİL") || birlesikUpper.includes("TEZGAH TANIMI") || (temiz[0] === "EN" && temiz[1] === "YÜKSEKLİK")) continue;
+
+          if (temiz.length >= 2) {
+            let seriGrup = temiz[0], tezgahNo = temiz[1], kalan = temiz.slice(2);
+            let ortadaBirlesikNot = kalan.length > 0 && isNaN(Number(kalan[0]));
+            veri.push({ id: Date.now() + eklenen, tip: "Hazırlama Giriş-Çıkış Kasaları", seri: ortakSeriAdi, tabloTuru: "HAZIRLAMA_KASA", bolumBaslik: aktifBolum, sayfaAdi: sayfaAdi.trim(), revizyonEtiketi: revizyonEtiketi, eskiMi: false, semaBaslik: p.anaBaslik || ortakSeriAdi, seriGrup: seriGrup, tezgahNo: tezgahNo, ortadaNot: ortadaBirlesikNot ? kalan.join(" ") : "", girisEn: ortadaBirlesikNot ? "" : (kalan[0] || ""), girisYuk: ortadaBirlesikNot ? "" : (kalan[1] || ""), cikisEn: ortadaBirlesikNot ? "" : (kalan[2] || ""), cikisYuk: ortadaBirlesikNot ? "" : (kalan[3] || ""), ozelNot: ortadaBirlesikNot ? "" : kalan.slice(4).join(" "), ebat: seriGrup + " - " + tezgahNo, paso: tezgahNo, giris: ortadaBirlesikNot ? kalan.join(" ") : ("Giriş: " + (kalan[0] || "-") + "x" + (kalan[1] || "-")), cikis: ortadaBirlesikNot ? "-" : ("Çıkış: " + (kalan[2] || "-") + "x" + (kalan[3] || "-")), durum: "Hazırlandı", ortakNot: ortadaBirlesikNot ? "" : kalan.slice(4).join(" ") });
+            eklenen++;
+          }
+        }
+        return;
+      }
+
+      let eskiKayitlar = veri.filter(function(x) { return (x.seri === ortakSeriAdi || x.seri === p.hamAd) && (x.sayfaAdi || "") === sayfaAdi.trim(); });
+      let notHaritasi = {};
+      eskiKayitlar.forEach(function(ek) { notHaritasi[ek.haddeNo] = { ortakNot: ek.ortakNot || "", durum: ek.durum || "Beklemede" }; });
+      veri = veri.filter(function(x) { return !((x.seri === ortakSeriAdi || x.seri === p.hamAd) && (x.sayfaAdi || "") === sayfaAdi.trim()); });
+
+      let profilTipi = "Genel";
+      let uUpper = ortakSeriAdi.toUpperCase();
+      if (uUpper.includes("K 21") || uUpper.includes("K21") || uUpper.includes("K 24") || uUpper.includes("K24")) profilTipi = "K 21-24";
+      else if (uUpper.includes("KÖŞ") || uUpper.includes("KOSE")) profilTipi = "Köşebent";
+      else if (uUpper.includes("PFC") || uUpper.includes("HPFC")) profilTipi = "PFC";
+      else if (uUpper.includes("NPU")) profilTipi = "NPU";
+      else if (uUpper.includes("IPE") || uUpper.includes("NPI")) profilTipi = "IPE / NPI";
+      else if (uUpper.includes("TH 21") || uUpper.includes("TH21")) profilTipi = "TH 21";
+      else if (uUpper.includes("LAMA")) profilTipi = "Lama";
+
+      let genelNot = "";
+      satirlar.forEach(function(row) {
+        let birlesik = row.join(" ").replace(/\s+/g, " ").trim();
+        if (birlesik.toUpperCase().startsWith("NOT")) genelNot = birlesik;
+      });
+
+      let baslikSatiriGecildi = false;
+      for (let i = 0; i < satirlar.length; i++) {
+        let row = satirlar[i].map(function(c) { return String(c || "").replace(/\s+/g, " ").trim(); });
+        let colA = row[0] || "", colB = row[1] || "", colC = (row[2] || "").toUpperCase();
+        if (colA.toUpperCase().includes("HADDE")) { baslikSatiriGecildi = true; continue; }
+        if (!baslikSatiriGecildi) continue;
+        if (colA.toUpperCase().startsWith("NOT")) break;
+
+        if (colB.toUpperCase().includes("BY PASS") || (colA && !colC.includes("GİRİŞ") && !colC.includes("GIRIS") && row[3] && row[3].toUpperCase().includes("TEZGAHA KADAR"))) {
+          veri.push({ id: Date.now() + eklenen, tip: profilTipi, seri: ortakSeriAdi, tabloTuru: "AKIM", sayfaAdi: sayfaAdi.trim(), revizyonEtiketi: revizyonEtiketi, eskiMi: eskiMi, semaBaslik: p.anaBaslik || (ortakSeriAdi + " HADDE YOLLUK AKIM ŞEMASI"), hazirlama: p.hazirlamaBilgi, tarih: p.tarihBilgi, genelNot: genelNot, bypass: true, haddeNo: colA || "-", ebat: colB || "BY PASS", paso: "Hadde " + (colA || "-"), giris: row[3] || colB, cikis: "-", durum: "Hazırlandı", ortakNot: "" });
+          eklenen++; continue;
+        }
+
+        if (colC.includes("GİRİŞ") || colC.includes("GIRIS")) {
+          let altRow = (satirlar[i + 1] || []).map(function(c) { return String(c || "").replace(/\s+/g, " ").trim(); });
+          let haddeNo = colA || "-", malzemeUst = colB || "-", malzemeAlt = altRow[1] || "", girisYolluk = row[3] || "-", cikisYolluk = altRow[3] || "-";
+          if (!eskiMi) { envanterGetirVeyaOlustur(girisYolluk, "GİRİŞ", ortakSeriAdi); envanterGetirVeyaOlustur(cikisYolluk, "ÇIKIŞ", ortakSeriAdi); }
+          let korunan = notHaritasi[haddeNo] || { ortakNot: "", durum: "Beklemede" };
+          veri.push({ id: Date.now() + eklenen, tip: profilTipi, seri: ortakSeriAdi, tabloTuru: "AKIM", sayfaAdi: sayfaAdi.trim(), revizyonEtiketi: revizyonEtiketi, eskiMi: eskiMi, semaBaslik: p.anaBaslik || (ortakSeriAdi + " HADDE YOLLUK AKIM ŞEMASI"), hazirlama: p.hazirlamaBilgi, tarih: p.tarihBilgi, genelNot: genelNot, bypass: false, haddeNo: haddeNo, malzemeUst: malzemeUst, malzemeAlt: malzemeAlt, ebat: ortakSeriAdi + " [" + [malzemeUst, malzemeAlt].filter(Boolean).join(" / ") + "]", paso: "Hadde " + haddeNo, giris: girisYolluk, cikis: cikisYolluk, statikOlcuUst: row[4] || "", statikOlcuAlt: altRow[4] || "", statikPozUst: row[5] || "", statikPozAlt: altRow[5] || "", statikArasiUst: row[6] || "", statikArasiAlt: altRow[6] || "", onNozul: [row[7], altRow[7]].filter(Boolean).join(" / "), makaraPoz: [row[8], altRow[8]].filter(Boolean).join(" / "), makaraArasi: [row[9], altRow[9]].filter(Boolean).join(" / "), aciklamaUst: row.slice(11).filter(Boolean).join(" "), aciklamaAlt: altRow.slice(7).filter(Boolean).join(" "), durum: korunan.durum, ortakNot: korunan.ortakNot });
+          eklenen++;
+        }
+      }
+    });
+
+    kaydet(true);
+    seciliRevizyon = guncelSayfa.sayfaAdi.trim();
+    ciz();
+    document.getElementById("envanterMenu").value = "SERI:" + ortakSeriAdi;
+    ciz(); envanterCiz();
+    e.target.value = "";
+    alert(f.name + " dosyasından " + sayfaBilgileri.length + " sayfa (" + eklenen + " satır) aktarıldı!");
+  };
+  r.readAsBinaryString(f);
+}
+function envanterEkle() {
+  let tur = document.getElementById("yeniEnvTur").value;
+  let ad = document.getElementById("yeniEnvAd").value.trim();
+  let olcu = document.getElementById("yeniEnvOlcu").value.trim();
+  let stok = parseInt(document.getElementById("yeniEnvStok").value) || 0;
+  let ortak = parseInt(document.getElementById("yeniEnvOrtak").value) || 0;
+  if (!ad) return alert("Kasa veya sıyırıcı adını girin.");
+
+  let mevcut = envanter.find(function(e) { return normalizeAd(e.ad) === normalizeAd(ad) && e.tur === tur; });
+  if (mevcut) {
+    mevcut.stok = stok;
+    mevcut.ortak = ortak;
+    if (olcu) mevcut.olcu = olcu;
+  } else {
+    envanter.unshift({ id: Date.now(), ad: ad, tur: tur, olcu: olcu, stok: stok, ortak: ortak });
+  }
+  document.getElementById("yeniEnvAd").value = "";
+  document.getElementById("yeniEnvOlcu").value = "";
+  kaydet(true); envanterCiz(); ciz();
+}
+
+function envanterAdetDegis(id, fark, alan) {
+  let k = envanter.find(function(x) { return x.id === id; });
+  if (!k) return;
+  k[alan] = Math.max(0, (k[alan] || 0) + fark);
+  kaydet(true);
+  envanterCiz();
+  ciz();
+}
+
+function envanterSil(id) {
+  if (!confirm("Bu envanter kalemi silinsin mi?")) return;
+  envanter = envanter.filter(function(x) { return x.id !== id; });
+  kaydet(true); envanterCiz(); ciz();
+}
+
+function envanterCiz() {
+  document.getElementById("s4").textContent = envanter.length;
+  let kat = document.getElementById("envKatFiltre").value;
+  let q = (document.getElementById("envAra").value || "").toLowerCase();
+  let l = envanter.filter(function(x) {
+    if (kat === "KRİTİK" && x.stok > 0) return false;
+    if ((kat === "GİRİŞ" || kat === "ÇIKIŞ") && x.tur !== kat) return false;
+    if (q && !(x.ad + " " + x.olcu + " " + x.tur).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  document.getElementById("envanterListe").innerHTML = l.map(function(x) {
+    let kritik = x.stok === 0;
+    return '<div class="env-kart ' + (kritik ? 'env-kritik' : '') + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<b>' + x.ad + ' <small style="color:#475569">[' + x.tur + ']</small></b>' +
+        '<button class="btn-mini" onclick="envanterSil(' + x.id + ')">Sil</button>' +
+      '</div>' +
+      (x.olcu ? '<small style="color:#475569">Kullanım: ' + x.olcu + '</small><br>' : '') +
+      '<div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">' +
+        '<span>Stok: <b style="color:' + (kritik ? '#dc2626' : '#15803d') + '">' + x.stok + '</b> ' +
+          '<button class="btn-mini btn-yesil" onclick="envanterAdetDegis(' + x.id + ',1,\'stok\')">+</button> ' +
+          '<button class="btn-mini btn-ikincil" onclick="envanterAdetDegis(' + x.id + ',-1,\'stok\')">-</button>' +
+        '</span>' +
+        '<span>Ortak Kasa: <b style="color:#0369a1">' + x.ortak + '</b> ' +
+          '<button class="btn-mini btn-mavi" onclick="envanterAdetDegis(' + x.id + ',1,\'ortak\')">+</button> ' +
+          '<button class="btn-mini btn-ikincil" onclick="envanterAdetDegis(' + x.id + ',-1,\'ortak\')">-</button>' +
+        '</span>' +
+      '</div>' +
+    '</div>';
+  }).join("") || '<p style="color:#64748b">Envanter kaydı bulunamadı.</p>';
+}
+
+function raporKaydet() {
+  let tarih = document.getElementById("rTarih").value;
+  let vardiya = document.getElementById("rVardiya").value;
+  let tur = document.getElementById("rTur").value;
+  let personel = document.getElementById("rPersonel").value.trim();
+  let metin = document.getElementById("rMetin").value.trim();
+  if (!metin) return alert("Rapor açıklamasını yazın.");
+
+  if (duzenlenenRaporId) {
+    let mevcut = raporlar.find(function(r) { return r.id === duzenlenenRaporId; });
+    if (mevcut) {
+      mevcut.tarih = tarih;
+      mevcut.vardiya = vardiya;
+      mevcut.tur = tur;
+      mevcut.personel = personel;
+      mevcut.metin = metin;
+    }
+    raporFormTemizle();
+  } else {
+    raporlar.unshift({ id: Date.now(), tarih: tarih, vardiya: vardiya, tur: tur, personel: personel, metin: metin });
+    document.getElementById("rMetin").value = "";
+  }
+  kaydet(true); raporCiz();
+}
+function raporDuzenle(id) {
+  let r = raporlar.find(function(x) { return x.id === id; });
+  if (!r) return;
+  duzenlenenRaporId = id;
+  document.getElementById("rTarih").value = r.tarih;
+  document.getElementById("rVardiya").value = r.vardiya;
+  document.getElementById("rTur").value = r.tur;
+  document.getElementById("rPersonel").value = r.personel;
+  document.getElementById("rMetin").value = r.metin;
+  document.getElementById("raporKaydetBtn").textContent = "Değişikliği Kaydet";
+  document.getElementById("raporKaydetBtn").className = "btn-turuncu";
+  document.getElementById("raporIptalBtn").style.display = "inline-block";
+  document.getElementById("raporModBilgi").textContent = "Düzenleme Modu Aktif (" + r.tarih + ")";
+  document.getElementById("rMetin").focus();
+}
+
+function raporFormTemizle() {
+  duzenlenenRaporId = null;
+  document.getElementById("rMetin").value = "";
+  document.getElementById("raporKaydetBtn").textContent = "Raporu Kaydet";
+  document.getElementById("raporKaydetBtn").className = "btn-mavi";
+  document.getElementById("raporIptalBtn").style.display = "none";
+  document.getElementById("raporModBilgi").textContent = "";
+}
+
+function raporSil(id) {
+  if (!confirm("Bu raporu silmek istediğinize emin misiniz?")) return;
+  raporlar = raporlar.filter(function(x) { return x.id !== id; });
+  if (duzenlenenRaporId === id) raporFormTemizle();
+  kaydet(true); raporCiz();
+}
+
+function raporCiz() {
+  document.getElementById("raporListe").innerHTML = raporlar.map(function(r) {
+    return '<div class="rapor-kart">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px">' +
+        '<div><b style="color:#0369a1">' + r.tur + '</b> • <b>' + r.tarih + '</b> (' + r.vardiya + ')' +
+          (r.personel ? ' — <small>Personel: <b>' + r.personel + '</b></small>' : '') +
+        '</div>' +
+        '<div>' +
+          '<button class="btn-mini btn-turuncu" onclick="raporDuzenle(' + r.id + ')">Güncelle</button> ' +
+          '<button class="btn-mini" onclick="raporSil(' + r.id + ')">Sil</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="white-space:pre-line">' + r.metin + '</div>' +
+    '</div>';
+  }).join("") || '<p style="color:#64748b">Henüz kaydedilmiş günlük veya haftalık rapor yok.</p>';
+}
+
+ciz(); envanterCiz(); raporCiz();
+if (fbUrl) bulutBagla();
+</script>
+<style>
+  /* Sol Açılır Envanter Çekmecesi */
+  #envanterAcBtn {
+    position: fixed;
+    left: 0;
+    top: 42%;
+    z-index: 9998;
+    background: #1e293b;
+    color: #fff;
+    border: none;
+    padding: 12px 10px;
+    border-radius: 0 8px 8px 0;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 2px 2px 10px rgba(0,0,0,0.25);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    letter-spacing: 0.5px;
+  }
+  #envanterCekmece {
+    position: fixed;
+    left: -440px;
+    top: 0;
+    width: 420px;
+    max-width: 92vw;
+    height: 100vh;
+    background: #f8fafc;
+    z-index: 9999;
+    overflow-y: auto;
+    padding: 16px;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.3);
+    transition: left 0.25s ease;
+    border-right: 3px solid #1e293b;
+  }
+  #envanterCekmece.acik {
+    left: 0;
+  }
+  #envanterKapatBtn {
+    background: #dc2626;
+    color: #fff;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+    float: right;
+  }
+</style>
+
+<button id="envanterAcBtn" onclick="envanterCekmeceToggle()">📦 Envanter Listesi</button>
+<div id="envanterCekmece">
+  <button id="envanterKapatBtn" onclick="envanterCekmeceToggle()">✕ Kapat</button>
+  <div id="envanterCekmeceIcerik" style="margin-top: 10px;"></div>
+</div>
+
+<script>
+function envanterCekmeceToggle() {
+  document.getElementById("envanterCekmece").classList.toggle("acik");
+}
+window.addEventListener("DOMContentLoaded", function() {
+  // 1. "2. Envanter Takip Listesi" kartını sol çekmeceye taşı
+  let basliklar = Array.from(document.querySelectorAll("h2, h3, div, b, strong"));
+  let envBaslik = basliklar.find(function(el) {
+    return el.children.length === 0 && el.textContent.includes("Envanter Takip Listesi");
+  });
+  if (envBaslik) {
+    let envKart = envBaslik.closest(".kart, .card, section") || envBaslik.parentElement.parentElement;
+    if (envKart) document.getElementById("envanterCekmeceIcerik").appendChild(envKart);
+  }
+
+  // 2. "Tüm Envanter ve Üretim Listesi" seçiliyken 635 satırı gizle; sadece seçili ebadı göster
+  let semaSelect = Array.from(document.querySelectorAll("select")).find(function(s) {
+    return Array.from(s.options).some(function(o) { return o.text.includes("Tüm Envanter"); });
+  });
+
+  function sadeceSeciliEbatiGoster() {
+    let listeKutusu = document.getElementById("liste");
+    if (!listeKutusu || !semaSelect) return;
+    let secilen = semaSelect.options[semaSelect.selectedIndex] ? semaSelect.options[semaSelect.selectedIndex].text : "";
+    if (!secilen || secilen.includes("Tüm Envanter")) {
+      listeKutusu.innerHTML = '<div style="padding:14px;background:#f1f5f9;border:1px dashed #94a3b8;border-radius:6px;color:#334155;text-align:center;font-weight:bold;">👆 Görüntülemek istediğiniz ebadı / akım şemasını yukarıdaki listeden seçin.</div>';
+    }
+  }
+
+  if (semaSelect) {
+    semaSelect.addEventListener("change", function() { setTimeout(sadeceSeciliEbatiGoster, 30); });
+    setTimeout(sadeceSeciliEbatiGoster, 100);
+  }
+});
+// Varsayılan başlangıç değerleri (ilk kez şifre değiştirince buluttan ve yerel hafızadan okunur)
+const VARSAYILAN_PIN = "1923";
+const VARSAYILAN_SIFRE = "KocaerA2!";
+const YENILEME_PERIYODU_GUN = 30; // Kaç günde bir değişim uyarısı versin (15, 30, 60 yapabilirsin)
+
+let aktifPin = localStorage.getItem("a2_pin") || VARSAYILAN_PIN;
+let aktifSifre = localStorage.getItem("a2_sifre") || VARSAYILAN_SIFRE;
+let sonDegisimTarihi = Number(localStorage.getItem("a2_sifre_tarih") || 0);
+let yetkiliMod = sessionStorage.getItem("a2_yetkili") === "1";
+
+function periyotKontrolEt() {
+  if (!yetkiliMod) return;
+  if (!sonDegisimTarihi) {
+    sonDegisimTarihi = Date.now();
+    localStorage.setItem("a2_sifre_tarih", String(sonDegisimTarihi));
+    return;
+  }
+  let gecenGun = Math.floor((Date.now() - sonDegisimTarihi) / (1000 * 60 * 60 * 24));
+  if (gecenGun >= YENILEME_PERIYODU_GUN) {
+    alert("⚠️ Güvenlik Hatırlatması: PIN ve şifrenizin üzerinden " + gecenGun + " gün geçti. Lütfen şimdi yeni PIN ve şifre belirleyin.");
+    sifreDegistir(true);
+  }
+}
+
+function yetkiDegistir() {
+  if (yetkiliMod) {
+    yetkiliMod = false;
+    sessionStorage.removeItem("a2_yetkili");
+    yetkiUygula();
+    alert("Sistem Salt Okunur (Kilitli) moda alındı.");
+    return;
+  }
+  let girilen = prompt("A2 Yollukhane Yönetici PIN veya Şifresini girin:");
+  if (girilen === aktifPin || girilen === aktifSifre) {
+    yetkiliMod = true;
+    sessionStorage.setItem("a2_yetkili", "1");
+    yetkiUygula();
+    periyotKontrolEt();
+  } else if (girilen !== null) {
+    alert("Hatalı PIN / Şifre! Sistem Salt Okunur modda kaldı.");
+  }
+}
+
+function sifreDegistir(zorunluMu) {
+  if (!yetkiliMod) {
+    alert("Önce mevcut PIN veya şifrenizle Yönetici Kilidini açmalısınız.");
+    return;
+  }
+  let mevcut = prompt("Güvenlik doğrulaması için MEVCUT PIN veya Şifrenizi girin:");
+  if (mevcut !== aktifPin && mevcut !== aktifSifre) {
+    if (mevcut !== null) alert("Mevcut PIN/Şifre hatalı, işlem iptal edildi.");
+    return;
+  }
+
+  let yeniPin = prompt("Yeni 4-6 haneli Yönetici PIN kodunu girin (Örn: 4826):");
+  if (!yeniPin || yeniPin.trim().length < 4) {
+    alert("PIN en az 4 karakter olmalıdır. İşlem iptal edildi.");
+    return;
+  }
+
+  let yeniSifre = prompt("Yeni Yönetici Ana Şifresini girin (En az 6 karakter):");
+  if (!yeniSifre || yeniSifre.trim().length < 6) {
+    alert("Ana şifre en az 6 karakter olmalıdır. İşlem iptal edildi.");
+    return;
+  }
+
+  aktifPin = yeniPin.trim();
+  aktifSifre = yeniSifre.trim();
+  sonDegisimTarihi = Date.now();
+
+  localStorage.setItem("a2_pin", aktifPin);
+  localStorage.setItem("a2_sifre", aktifSifre);
+  localStorage.setItem("a2_sifre_tarih", String(sonDegisimTarihi));
+
+  // Yeni PIN ve şifreyi Firebase bulutuna da kaydet (telefonda da otomatik güncellensin)
+  if (typeof fbUrl !== "undefined" && fbUrl) {
+    let guvenlikUrl = fbUrl.replace(/\/$/, "") + "/kocaerA2_guvenlik.json";
+    fetch(guvenlikUrl, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin: aktifPin, sifre: aktifSifre, tarih: sonDegisimTarihi })
+    }).catch(function() {});
+  }
+
+  alert("✅ Yeni PIN ve Şifreniz kaydedildi! Bir sonraki yenileme tarihi: " + YENILEME_PERIYODU_GUN + " gün sonra.");
+}
+
+function buluttanGuvenlikCek() {
+  if (typeof fbUrl === "undefined" || !fbUrl) return;
+  let guvenlikUrl = fbUrl.replace(/\/$/, "") + "/kocaerA2_guvenlik.json";
+  fetch(guvenlikUrl)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data && data.pin && data.sifre) {
+        aktifPin = data.pin;
+        aktifSifre = data.sifre;
+        sonDegisimTarihi = data.tarih || Date.now();
+        localStorage.setItem("a2_pin", aktifPin);
+        localStorage.setItem("a2_sifre", aktifSifre);
+        localStorage.setItem("a2_sifre_tarih", String(sonDegisimTarihi));
+      }
+    })
+    .catch(function() {});
+}
+
+function yetkiUygula() {
+  let btn = document.getElementById("btnYetki");
+  let btnDegistir = document.getElementById("btnSifreDegistir");
+  if (btn) {
+    btn.textContent = yetkiliMod ? "🔓 Yönetici Açık (Kilitle)" : "🔒 Salt Okunur (Kilidi Aç)";
+    btn.style.background = yetkiliMod ? "#16a34a" : "#dc2626";
+  }
+  if (btnDegistir) {
+    btnDegistir.style.display = yetkiliMod ? "inline-block" : "none";
+  }
+  document.querySelectorAll('input[type="file"], button[onclick*="Sil"], button[onclick*="Temizle"], button[onclick*="Ekle"], button[onclick*="raporKaydet"]').forEach(function(el) {
+    el.disabled = !yetkiliMod;
+    el.style.opacity = yetkiliMod ? "1" : "0.55";
+    el.style.cursor = yetkiliMod ? "pointer" : "not-allowed";
+  });
+}
+
+window.addEventListener("DOMContentLoaded", function() {
+  buluttanGuvenlikCek();
+  yetkiUygula();
+});
+function raporResimWhatsApp() {
+  let tarih = (document.getElementById("rTarih") && document.getElementById("rTarih").value) || new Date().toLocaleDateString("tr-TR");
+  let vardiyaEl = document.getElementById("rVardiya");
+  let vardiya = vardiyaEl ? (vardiyaEl.options[vardiyaEl.selectedIndex] ? vardiyaEl.options[vardiyaEl.selectedIndex].text : vardiyaEl.value) : "";
+  let turEl = document.getElementById("rTur");
+  let tur = turEl ? (turEl.options[turEl.selectedIndex] ? turEl.options[turEl.selectedIndex].text : turEl.value) : "Günlük Vardiya Raporu";
+  let personel = (document.getElementById("rPersonel") && document.getElementById("rPersonel").value) || "-";
+  let metin = (document.getElementById("rMetin") && document.getElementById("rMetin").value) || "";
+
+  if (!metin.trim()) {
+    let ilkKayit = document.querySelector("#raporListe .kart");
+    if (ilkKayit) metin = ilkKayit.innerText;
+  }
+
+  let canvas = document.createElement("canvas");
+  let w = 900;
+  let satirlar = [];
+  let maxGenislik = w - 90;
+
+  let tempCtx = canvas.getContext("2d");
+  tempCtx.font = "18px 'Segoe UI', Tahoma, sans-serif";
+
+  (metin || "Rapor açıklaması girilmedi.").split("\n").forEach(function(paragraf) {
+    let kelimeler = paragraf.split(" ");
+    let satir = "";
+    kelimeler.forEach(function(k) {
+      let test = satir ? satir + " " + k : k;
+      if (tempCtx.measureText(test).width > maxGenislik) {
+        satirlar.push(satir);
+        satir = k;
+      } else {
+        satir = test;
+      }
+    });
+    satirlar.push(satir);
+  });
+
+  let h = Math.max(460, 290 + satirlar.length * 30);
+  canvas.width = w;
+  canvas.height = h;
+  let ctx = canvas.getContext("2d");
+
+  // Arka plan ve dış çerçeve
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(16, 16, w - 32, h - 32);
+
+  // Üst Kırmızı Şerit
+  ctx.fillStyle = "#c8102e";
+  ctx.fillRect(16, 16, w - 32, 10);
+
+  // Başlık
+  ctx.fillStyle = "#c8102e";
+  ctx.font = "bold 24px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillText("KOCAER HADDECİLİK A.Ş. — A2 YOLLUKHANE", 40, 66);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 18px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillText(tur.toUpperCase(), 40, 96);
+
+  // Bilgi Kutusu
+  ctx.fillStyle = "#f1f5f9";
+  ctx.fillRect(36, 114, w - 72, 76);
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(36, 114, w - 72, 76);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 16px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillText("Tarih: " + tarih + "     |     Vardiya: " + vardiya, 52, 144);
+  ctx.fillText("Vardiya Personelleri: " + personel, 52, 174);
+
+  // Açıklamalar Başlığı
+  ctx.fillStyle = "#334155";
+  ctx.font = "bold 15px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillText("VARDİYA NOTLARI & YAPILAN İŞLER:", 40, 222);
+
+  // Açıklama Metni
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "18px 'Segoe UI', Tahoma, sans-serif";
+  satirlar.forEach(function(s, i) {
+    ctx.fillText(s, 40, 254 + i * 30);
+  });
+
+  // Alt Bilgi
+  ctx.fillStyle = "#64748b";
+  ctx.font = "13px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillText("A2 Yollukhane Dijital Takip Sistemi", 40, h - 32);
+
+  let dataUrl = canvas.toDataURL("image/png");
+  let dosyaAdi = "Kocaer_A2_Vardiya_Raporu.png";
+
+  let link = document.createElement("a");
+  link.download = dosyaAdi;
+  link.href = dataUrl;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  if (navigator.share) {
+    fetch(dataUrl)
+      .then(function(res) { return res.blob(); })
+      .then(function(blob) {
+        let dosya = new File([blob], dosyaAdi, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [dosya] })) {
+          navigator.share({ files: [dosya], title: "Kocaer A2 Vardiya Raporu" }).catch(function() {});
+        }
+      }).catch(function() {});
+  }
+}
+</script>
+<!-- SOL ÇEKMECE: GÜNLÜK & HAFTALIK KASA/YOLLUK RAPOR FORMU -->
+<style>
+  #raporFormAcBtn {
+    position: fixed;
+    left: 0;
+    top: 56%;
+    z-index: 9998;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    background: #c8102e;
+    color: #fff;
+    border: none;
+    border-radius: 8px 0 0 8px;
+    padding: 12px 7px;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.25);
+  }
+  #raporFormCekmece {
+    position: fixed;
+    top: 0;
+    left: -100%;
+    width: 96%;
+    max-width: 980px;
+    height: 100vh;
+    background: #ffffff;
+    z-index: 10001;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.35);
+    transition: left 0.28s ease;
+    overflow-y: auto;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+  #raporFormCekmece.acik {
+    left: 0;
+  }
+  .rf-tablo {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .rf-tablo th {
+    background: #c8102e;
+    color: #fff;
+    padding: 6px;
+    border: 1px solid #1e293b;
+    text-align: center;
+  }
+  .rf-tablo td {
+    border: 1px solid #94a3b8;
+    padding: 4px 6px;
+  }
+  .rf-bolum {
+    background: #fee2e2;
+    font-weight: bold;
+    text-align: center;
+    color: #7f1d1d;
+    letter-spacing: 0.5px;
+  }
+  .rf-tablo input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 4px 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+</style>
+
+<button id="raporFormAcBtn" onclick="raporFormCekmeceToggle()">📋 Vardiya Rapor Formu</button>
+
+<div id="raporFormCekmece">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #c8102e;padding-bottom:8px;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+    <b style="color:#c8102e;font-size:15px;">KOCAER HADDECİLİK A.Ş. — KASA VE YOLLUK RAPOR FORMU</b>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button type="button" id="rfTabGunlukBtn" onclick="rfSekmeSec('gunluk')" style="background:#c8102e;color:#fff;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;cursor:pointer;">1. Günlük Vardiya Raporu</button>
+      <button type="button" id="rfTabHaftalikBtn" onclick="rfSekmeSec('haftalik')" style="background:#475569;color:#fff;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;cursor:pointer;">2. Haftalık Yollukhane Raporu</button>
+      <button type="button" onclick="raporFormCekmeceToggle()" style="background:#0f172a;color:#fff;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;cursor:pointer;">✕ Kapat</button>
+    </div>
+  </div>
+
+  <!-- ÜST BİLGİ SATIRI -->
+  <div style="display:flex;gap:8px;flex-wrap:wrap;background:#f8fafc;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:8px;">
+    <input type="date" id="rfTarih" style="padding:5px;border:1px solid #94a3b8;border-radius:4px;">
+    <select id="rfVardiya" style="padding:5px;border:1px solid #94a3b8;border-radius:4px;">
+      <option value="08:00 - 16:00 Gündüz">08:00 - 16:00 Gündüz</option>
+      <option value="16:00 - 24:00 Akşam">16:00 - 24:00 Akşam</option>
+      <option value="24:00 - 08:00 Gece">24:00 - 08:00 Gece</option>
+    </select>
+    <input type="text" id="rfPersonel" placeholder="Vardiya Elemanları (Örn: Gülçin, Eşref)" style="flex:1;min-width:180px;padding:5px;border:1px solid #94a3b8;border-radius:4px;">
+  </div>
+
+  <!-- SEKME 1: GÜNLÜK VARDİYA RAPORU -->
+  <div id="rfGunlukAlan">
+    <table class="rf-tablo" id="rfGunlukTablo">
+      <thead>
+        <tr>
+          <th style="width:34%;">MALZEME TÜRÜ</th>
+          <th style="width:24%;">ÜRÜN / EBAT</th>
+          <th style="width:12%;">ADET</th>
+          <th style="width:15%;">BAŞLAMA SAATİ</th>
+          <th style="width:15%;">BİTİŞ SAATİ</th>
+        </tr>
+      </thead>
+      <tbody id="rfGunlukBody"></tbody>
+    </table>
+
+    <div style="margin-top:8px;">
+      <label style="font-weight:bold;font-size:12px;color:#0f172a;">*** AÇIKLAMALAR / VARDİYA NOTLARI ***</label>
+      <textarea id="rfAciklama" rows="3" placeholder="Tezgah değişimi, hazırlanan kasalar, devredilen işler..." style="width:100%;box-sizing:border-box;margin-top:4px;padding:6px;border:1px solid #94a3b8;border-radius:4px;font-size:12.5px;"></textarea>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <button type="button" onclick="rfGunlukKaydet()" style="background:#1d4ed8;color:#fff;border:none;padding:8px 14px;border-radius:5px;font-weight:bold;cursor:pointer;">💾 Günlük Raporu Kaydet</button>
+      <button type="button" onclick="rfGunlukResimIndir()" style="background:#15803d;color:#fff;border:none;padding:8px 14px;border-radius:5px;font-weight:bold;cursor:pointer;">📸 Raporu Resim İndir / WhatsApp</button>
+      <button type="button" onclick="rfGunlukTemizle()" style="background:#64748b;color:#fff;border:none;padding:8px 12px;border-radius:5px;font-weight:bold;cursor:pointer;">Formu Temizle</button>
+    </div>
+  </div>
+
+  <!-- SEKME 2: HAFTALIK YOLLUKHANE RAPORU -->
+  <div id="rfHaftalikAlan" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+      <b style="font-size:13px;color:#0f172a;">HAFTALIK KASA VE YOLLUK ÖZET RAPORU</b>
+      <button type="button" onclick="rfHaftalikOtomatikTopla()" style="background:#d97706;color:#fff;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;font-size:12px;cursor:pointer;">⚡ Kayıtlı Günlük Raporlardan Otomatik Topla</button>
+    </div>
+
+    <table class="rf-tablo">
+      <thead>
+        <tr>
+          <th style="width:75%;text-align:left;padding-left:10px;">KASA VE YOLLUK KALEMİ</th>
+          <th style="width:25%;">TOPLAM ADET</th>
+        </tr>
+      </thead>
+      <tbody id="rfHaftalikBody"></tbody>
+    </table>
+
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <button type="button" onclick="rfHaftalikKaydet()" style="background:#1d4ed8;color:#fff;border:none;padding:8px 14px;border-radius:5px;font-weight:bold;cursor:pointer;">💾 Haftalık Raporu Kaydet</button>
+      <button type="button" onclick="rfHaftalikResimIndir()" style="background:#15803d;color:#fff;border:none;padding:8px 14px;border-radius:5px;font-weight:bold;cursor:pointer;">📸 Haftalık Raporu Resim İndir / WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const RF_BOLUMLER = [
+  { baslik: "** ÜRETİME GİRİŞ HAZIRLIK **", kalemler: ["GİRİŞ YOLLUK", "ÇIKIŞ YOLLUK", "ÇIKIŞ SIYIRICI"] },
+  { baslik: "** ÜRETİMDEN ÇIKAN BAKIM **", kalemler: ["GİRİŞ YOLLUK", "ÇIKIŞ YOLLUK", "ÇIKIŞ SIYIRICI"] },
+  { baslik: "** REKTEFİYE **", kalemler: ["REKTEFİYEYE GİDEN SIYIRICI", "REKTEFİYE İÇİN KULAKLARI SÖKÜLEN", "YEDEK RAFINDAN KULAK TAKILAN SIYIRICI", "REKTEFİYEDEN GELİP KULAK YAKILAN SIYIRICI"] },
+  { baslik: "** HAZIRLANAN YENİ YOLLUK **", kalemler: ["YENİ YOLLUK/EKİPMAN MONTAJ", "KAYNATILAN YOLLUK/EKİPMAN", "HAZIRLANAN (KESİLEN) YOLLUK/EKİPMAN"] },
+  { baslik: "** ATÖLYEYE GİDEN HAM DÖKÜM **", kalemler: ["ATÖLYEDE İŞLEME VERİLEN SIYIRICI", "ATÖLYEDE İŞLEME VERİLEN YENİ İMALAT YOLLUK/EKİPMAN"] }
+];
+
+const RF_HAFTALIK_KALEMLER = [
+  "ÜRETİME HAZIRLANAN GİRİŞ YOLLUK",
+  "ÜRETİME HAZIRLANAN ÇIKIŞ YOLLUK",
+  "ÜRETİME HAZIRLANAN ÇIKIŞ SIYIRICI",
+  "ÜRETİMDEN ÇIKAN BAKIM GİRİŞ YOLLUK",
+  "ÜRETİMDEN ÇIKAN BAKIM ÇIKIŞ YOLLUK",
+  "ÜRETİMDEN ÇIKAN BAKIM ÇIKIŞ SIYIRICI",
+  "REKTEFİYEYE GİDEN SIYIRICI",
+  "REKTEFİYE İÇİN KULAKLARI SÖKÜLEN",
+  "YEDEK RAFINDAN KULAK TAKILAN SIYIRICI",
+  "REKTEFİYEDEN GELİP KULAK YAKILAN SIYIRICI",
+  "YENİ YOLLUK/EKİPMAN MONTAJ",
+  "KAYNATILAN YOLLUK/EKİPMAN",
+  "HAZIRLANAN (KESİLEN) YOLLUK/EKİPMAN",
+  "ATÖLYEDE İŞLEME VERİLEN SIYIRICI",
+  "ATÖLYEDE İŞLEME VERİLEN YENİ İMALAT YOLLUK/EKİPMAN"
+];
+
+function raporFormCekmeceToggle() {
+  document.getElementById("raporFormCekmece").classList.toggle("acik");
+}
+
+function rfSekmeSec(tur) {
+  document.getElementById("rfGunlukAlan").style.display = (tur === "gunluk") ? "block" : "none";
+  document.getElementById("rfHaftalikAlan").style.display = (tur === "haftalik") ? "block" : "none";
+  document.getElementById("rfTabGunlukBtn").style.background = (tur === "gunluk") ? "#c8102e" : "#475569";
+  document.getElementById("rfTabHaftalikBtn").style.background = (tur === "haftalik") ? "#c8102e" : "#475569";
+}
+
+function rfFormlariOlustur() {
+  let tarihEl = document.getElementById("rfTarih");
+  if (tarihEl && !tarihEl.value) tarihEl.value = new Date().toISOString().slice(0, 10);
+
+  let gBody = document.getElementById("rfGunlukBody");
+  if (gBody) {
+    let idx = 0;
+    gBody.innerHTML = RF_BOLUMLER.map(function(b) {
+      let baslikRow = '<tr><td colspan="5" class="rf-bolum">' + b.baslik + '</td></tr>';
+      let rows = b.kalemler.map(function(k) {
+        let i = idx++;
+        return '<tr>' +
+          '<td style="font-weight:bold;">' + k + '</td>' +
+          '<td><input type="text" id="rf_urun_' + i + '" placeholder="Örn: 100 NPU"></td>' +
+          '<td><input type="number" min="0" id="rf_adet_' + i + '" placeholder="0"></td>' +
+          '<td><input type="time" id="rf_bas_' + i + '"></td>' +
+          '<td><input type="time" id="rf_bit_' + i + '"></td>' +
+        '</tr>';
+      }).join("");
+      return baslikRow + rows;
+    }).join("");
+  }
+
+  let hBody = document.getElementById("rfHaftalikBody");
+  if (hBody) {
+    hBody.innerHTML = RF_HAFTALIK_KALEMLER.map(function(k, i) {
+      return '<tr>' +
+        '<td style="font-weight:bold;padding-left:10px;">' + k + '</td>' +
+        '<td><input type="number" min="0" id="rf_haf_' + i + '" value="0" style="text-align:center;font-weight:bold;"></td>' +
+      '</tr>';
+    }).join("");
+  }
+}
+
+function rfGunlukVeriTopla() {
+  let kalemler = [];
+  let idx = 0;
+  RF_BOLUMLER.forEach(function(b) {
+    b.kalemler.forEach(function(k) {
+      let urun = (document.getElementById("rf_urun_" + idx).value || "").trim();
+      let adet = parseInt(document.getElementById("rf_adet_" + idx).value || "0", 10) || 0;
+      let bas = document.getElementById("rf_bas_" + idx).value || "";
+      let bit = document.getElementById("rf_bit_" + idx).value || "";
+      kalemler.push({ bolum: b.baslik, kalem: k, urun: urun, adet: adet, bas: bas, bit: bit, indeks: idx });
+      idx++;
+    });
+  });
+  return kalemler;
+}
+
+function rfGunlukKaydet() {
+  let tarih = document.getElementById("rfTarih").value;
+  let vardiya = document.getElementById("rfVardiya").value;
+  let personel = (document.getElementById("rfPersonel").value || "").trim();
+  let aciklama = (document.getElementById("rfAciklama").value || "").trim();
+  let kalemler = rfGunlukVeriTopla();
+
+  let ozetSatirlar = kalemler.filter(function(x) { return x.adet > 0 || x.urun; }).map(function(x) {
+    return x.kalem + ": " + (x.urun ? x.urun + " " : "") + (x.adet ? "(" + x.adet + " Adet)" : "") + (x.bas || x.bit ? " [" + x.bas + "-" + x.bit + "]" : "");
+  });
+  let tamMetin = (ozetSatirlar.length ? ozetSatirlar.join(" | ") + "\n" : "") + aciklama;
+  if (!tamMetin.trim()) return alert("Lütfen en az bir adet/ürün veya açıklama girin.");
+
+  if (typeof raporlar !== "undefined") {
+    raporlar.unshift({
+      id: Date.now(),
+      tarih: tarih,
+      vardiya: vardiya,
+      tur: "Günlük Kasa ve Yolluk Raporu",
+      personel: personel,
+      metin: tamMetin.trim(),
+      tabloDetay: kalemler,
+      aciklama: aciklama
+    });
+    if (typeof kaydet === "function") kaydet(true);
+    if (typeof raporCiz === "function") raporCiz();
+  }
+  alert("Günlük vardiya raporu kaydedildi ve buluta aktarıldı!");
+}
+
+function rfGunlukTemizle() {
+  for (let i = 0; i < 15; i++) {
+    document.getElementById("rf_urun_" + i).value = "";
+    document.getElementById("rf_adet_" + i).value = "";
+    document.getElementById("rf_bas_" + i).value = "";
+    document.getElementById("rf_bit_" + i).value = "";
+  }
+  document.getElementById("rfAciklama").value = "";
+}
+
+function rfHaftalikOtomatikTopla() {
+  let toplamlar = new Array(15).fill(0);
+  if (typeof raporlar !== "undefined") {
+    raporlar.forEach(function(r) {
+      if (r.tabloDetay && Array.isArray(r.tabloDetay)) {
+        r.tabloDetay.forEach(function(item, i) {
+          if (i < 15) toplamlar[i] += (parseInt(item.adet, 10) || 0);
+        });
+      }
+    });
+  }
+  toplamlar.forEach(function(t, i) {
+    let el = document.getElementById("rf_haf_" + i);
+    if (el) el.value = t;
+  });
+  alert("Kayıtlı günlük raporlardaki adetler otomatik toplandı!");
+}
+
+function rfHaftalikKaydet() {
+  let tarih = document.getElementById("rfTarih").value;
+  let personel = (document.getElementById("rfPersonel").value || "").trim();
+  let satirlar = [];
+  RF_HAFTALIK_KALEMLER.forEach(function(k, i) {
+    let adet = parseInt(document.getElementById("rf_haf_" + i).value || "0", 10) || 0;
+    if (adet > 0) satirlar.push(k + ": " + adet + " Adet");
+  });
+  if (!satirlar.length) return alert("Haftalık raporda en az bir kalemin adedi 0'dan büyük olmalı.");
+
+  if (typeof raporlar !== "undefined") {
+    raporlar.unshift({
+      id: Date.now(),
+      tarih: tarih,
+      vardiya: "Haftalık Toplam",
+      tur: "Haftalık Kasa ve Yolluk Raporu",
+      personel: personel,
+      metin: satirlar.join(" | ")
+    });
+    if (typeof kaydet === "function") kaydet(true);
+    if (typeof raporCiz === "function") raporCiz();
+  }
+  alert("Haftalık Yollukhane Raporu kaydedildi!");
+}
+
+function rfCanvasPaylas(canvas, dosyaAdi, baslik) {
+  let dataUrl = canvas.toDataURL("image/png");
+  let link = document.createElement("a");
+  link.download = dosyaAdi;
+  link.href = dataUrl;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  if (navigator.share) {
+    fetch(dataUrl).then(function(r) { return r.blob(); }).then(function(blob) {
+      let file = new File([blob], dosyaAdi, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: baslik }).catch(function() {});
+      }
+    }).catch(function() {});
+  }
+}
+
+function rfGunlukResimIndir() {
+  let tarih = document.getElementById("rfTarih").value || "";
+  let vardiya = document.getElementById("rfVardiya").value || "";
+  let personel = document.getElementById("rfPersonel").value || "-";
+  let aciklama = document.getElementById("rfAciklama").value || "";
+  let kalemler = rfGunlukVeriTopla();
+
+  let w = 1000, h = 920;
+  let canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  let ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 3; ctx.strokeRect(14, 14, w - 28, h - 28);
+
+  ctx.fillStyle = "#c8102e"; ctx.font = "bold 20px Arial";
+  ctx.fillText("KOCAER HADDECİLİK A.Ş. — GÜNLÜK KASA VE YOLLUK VARDİYA RAPORU", 28, 46);
+
+  ctx.fillStyle = "#0f172a"; ctx.font = "bold 14px Arial";
+  ctx.fillText("TARİH: " + tarih + "    |    VARDİYA: " + vardiya + "    |    VARDİYA ELEMANLARI: " + personel, 28, 72);
+
+  // Tablo Başlığı
+  let y = 88;
+  ctx.fillStyle = "#c8102e"; ctx.fillRect(28, y, w - 56, 28);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 12px Arial";
+  ctx.fillText("MALZEME TÜRÜ", 38, y + 18);
+  ctx.fillText("ÜRÜN / EBAT", 410, y + 18);
+  ctx.fillText("ADET", 630, y + 18);
+  ctx.fillText("BAŞLAMA", 730, y + 18);
+  ctx.fillText("BİTİŞ", 850, y + 18);
+  y += 28;
+
+  let aktifBolum = "";
+  kalemler.forEach(function(item) {
+    if (item.bolum !== aktifBolum) {
+      aktifBolum = item.bolum;
+      ctx.fillStyle = "#fee2e2"; ctx.fillRect(28, y, w - 56, 22);
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1; ctx.strokeRect(28, y, w - 56, 22);
+      ctx.fillStyle = "#7f1d1d"; ctx.font = "bold 12px Arial";
+      ctx.fillText(aktifBolum, 380, y + 15);
+      y += 22;
+    }
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(28, y, w - 56, 24);
+    ctx.strokeStyle = "#94a3b8"; ctx.strokeRect(28, y, w - 56, 24);
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px Arial";
+    ctx.fillText(item.kalem, 36, y + 16);
+    ctx.font = "12px Arial";
+    ctx.fillText(item.urun || "-", 410, y + 16);
+    ctx.fillText(item.adet ? String(item.adet) : "-", 640, y + 16);
+    ctx.fillText(item.bas || "-", 735, y + 16);
+    ctx.fillText(item.bit || "-", 855, y + 16);
+    y += 24;
+  });
+
+  // Açıklamalar Kutusu
+  y += 10;
+  ctx.fillStyle = "#f8fafc"; ctx.fillRect(28, y, w - 56, h - y - 28);
+  ctx.strokeStyle = "#0f172a"; ctx.strokeRect(28, y, w - 56, h - y - 28);
+  ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px Arial";
+  ctx.fillText("*** AÇIKLAMALAR ***", 38, y + 20);
+  ctx.font = "13px Arial";
+  let ay = y + 42;
+  (aciklama || "-").split("\n").forEach(function(satir) {
+    ctx.fillText(satir.slice(0, 115), 38, ay);
+    ay += 20;
+  });
+
+  rfCanvasPaylas(canvas, "Kocaer_Gunluk_Vardiya_Raporu.png", "Günlük Kasa ve Yolluk Vardiya Raporu");
+}
+
+function rfHaftalikResimIndir() {
+  let tarih = document.getElementById("rfTarih").value || "";
+  let personel = document.getElementById("rfPersonel").value || "-";
+  let w = 900, h = 620;
+  let canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  let ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 3; ctx.strokeRect(14, 14, w - 28, h - 28);
+
+  ctx.fillStyle = "#c8102e"; ctx.font = "bold 20px Arial";
+  ctx.fillText("KOCAER HADDECİLİK A.Ş. — HAFTALIK KASA VE YOLLUK RAPORU", 28, 46);
+  ctx.fillStyle = "#0f172a"; ctx.font = "bold 14px Arial";
+  ctx.fillText("TARİH: " + tarih + "    |    HAZIRLAYAN: " + personel, 28, 72);
+
+  let y = 88;
+  ctx.fillStyle = "#c8102e"; ctx.fillRect(28, y, w - 56, 28);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 13px Arial";
+  ctx.fillText("KASA VE YOLLUK KALEMİ", 38, y + 19);
+  ctx.fillText("TOPLAM ADET", 730, y + 19);
+  y += 28;
+
+  RF_HAFTALIK_KALEMLER.forEach(function(k, i) {
+    let adet = document.getElementById("rf_haf_" + i).value || "0";
+    ctx.fillStyle = (i % 2 === 0) ? "#ffffff" : "#f8fafc";
+    ctx.fillRect(28, y, w - 56, 30);
+    ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1; ctx.strokeRect(28, y, w - 56, 30);
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 12.5px Arial";
+    ctx.fillText(k, 38, y + 20);
+    ctx.fillText(adet + " Adet", 750, y + 20);
+    y += 30;
+  });
+
+  rfCanvasPaylas(canvas, "Kocaer_Haftalik_Yollukhane_Raporu.png", "Haftalık Kasa ve Yolluk Raporu");
+}
+
+window.addEventListener("DOMContentLoaded", rfFormlariOlustur);
+</script>
+</body>
+</html>
