@@ -5,6 +5,59 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kocaer A2 Haddehanesi - Yollukhane & Akım Şeması Yönetim Sistemi</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<!-- PWA UYGULAMA MODU & ANA EKRAN İKONU -->
+<meta name="theme-color" content="#c8102e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kocaer A2">
+
+<script>
+(function() {
+  // Kocaer Kırmızısı "A2" Uygulama İkonu (SVG -> PNG Data URL)
+  const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="110" fill="#c8102e"/>
+    <rect x="24" y="24" width="464" height="464" rx="90" fill="none" stroke="#ffffff" stroke-width="10" stroke-opacity="0.35"/>
+    <text x="256" y="245" font-family="Arial, sans-serif" font-weight="900" font-size="165" fill="#ffffff" text-anchor="middle">A2</text>
+    <text x="256" y="345" font-family="Arial, sans-serif" font-weight="bold" font-size="52" fill="#fee2e2" text-anchor="middle">YOLLUKHANE</text>
+    <text x="256" y="405" font-family="Arial, sans-serif" font-weight="bold" font-size="34" fill="#ffffff" fill-opacity="0.85" text-anchor="middle">KOCAER ÇELİK</text>
+  </svg>`;
+
+  const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+
+  // Tarayıcı ve Ana Ekran İkonu Bağlantıları
+  const linkIcon = document.createElement("link");
+  linkIcon.rel = "icon";
+  linkIcon.href = iconUrl;
+  document.head.appendChild(linkIcon);
+
+  const appleIcon = document.createElement("link");
+  appleIcon.rel = "apple-touch-icon";
+  appleIcon.href = iconUrl;
+  document.head.appendChild(appleIcon);
+
+  // Dinamik Web App Manifest (Adres çubuksuz tam ekran uygulama görünümü)
+  const manifest = {
+    name: "Kocaer A2 Yollukhane Takip",
+    short_name: "Kocaer A2",
+    description: "Kocaer Haddecilik A.Ş. A2 Yollukhane Akım Şemaları, Envanter ve Vardiya Takip Uygulaması",
+    start_url: window.location.href,
+    display: "standalone",
+    background_color: "#ffffff",
+    theme_color: "#c8102e",
+    icons: [
+      { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+      { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+    ]
+  };
+
+  const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+  const manifestLink = document.createElement("link");
+  manifestLink.rel = "manifest";
+  manifestLink.href = URL.createObjectURL(manifestBlob);
+  document.head.appendChild(manifestLink);
+})();
+</script>
 <style>
   :root { --kirmizi: #c8102e; --koyu: #1e293b; --gri: #f1f5f9; --sinir: #cbd5e1; }
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
@@ -1803,6 +1856,43 @@ function rfHaftalikResimIndir() {
 }
 
 window.addEventListener("DOMContentLoaded", rfFormlariOlustur);
+</script>
+<!-- TELEFONA UYGULAMA OLARAK YÜKLEME BUTONU -->
+<button id="pwaYukleBtn" onclick="pwaUygulamaYukle()" style="display:none;position:fixed;bottom:14px;right:14px;z-index:10002;background:#0f172a;color:#fff;border:2px solid #c8102e;padding:10px 14px;border-radius:30px;font-weight:bold;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,0.35);cursor:pointer;">
+  📲 Uygulamayı Telefona Yükle
+</button>
+
+<script>
+let deferredPrompt = null;
+
+window.addEventListener("beforeinstallprompt", function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  let btn = document.getElementById("pwaYukleBtn");
+  if (btn) btn.style.display = "block";
+});
+
+// Mobil tarayıcıda henüz yüklü değilse butonu görünür tut
+window.addEventListener("DOMContentLoaded", function() {
+  let isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  let isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isMobile && !isStandalone) {
+    let btn = document.getElementById("pwaYukleBtn");
+    if (btn) btn.style.display = "block";
+  }
+});
+
+function pwaUygulamaYukle() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function() {
+      deferredPrompt = null;
+      document.getElementById("pwaYukleBtn").style.display = "none";
+    });
+  } else {
+    alert("Uygulamayı ana ekranınıza kurmak için:\n\n• Android (Chrome): Sağ üstteki üç noktaya (⋮) dokunun → 'Uygulamayı yükle' veya 'Ana ekrana ekle' seçin.\n• iPhone (Safari): Alttaki Paylaş (↑) simgesine dokunun → 'Ana Ekrana Ekle' seçin.");
+  }
+}
 </script>
 </body>
 </html>
