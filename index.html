@@ -1894,5 +1894,15 @@ function pwaUygulamaYukle() {
   }
 }
 </script>
+<script>
+window.addEventListener("DOMContentLoaded", function() {
+  const varsayilanBulutUrl = "https://kocaer-a2-yollukhane-default-rtdb.europe-west1.firebasedatabase.app/";
+  let urlInput = document.getElementById("firebaseUrl");
+  if (urlInput && !urlInput.value && varsayilanBulutUrl.startsWith("https://")) {
+    urlInput.value = varsayilanBulutUrl;
+    if (typeof bulutBagla === "function") bulutBagla();
+  }
+});
+</script>  
 </body>
 </html>
