@@ -111,11 +111,11 @@
 </div>
 
 <div class="container">
-  <div class="ozet-grid no-print">
-    <div class="ozet-kutu" style="border-color:#15803d">Hazırlandı<span id="s1" style="color:#15803d">0</span></div>
-    <div class="ozet-kutu" style="border-color:#d97706">Hazırlıkta<span id="s2" style="color:#d97706">0</span></div>
-    <div class="ozet-kutu" style="border-color:#c8102e">Beklemede<span id="s3" style="color:#c8102e">0</span></div>
-    <div class="ozet-kutu" style="border-color:#0369a1">Envanter Kalemi<span id="s4" style="color:#0369a1">0</span></div>
+ <div class="ozet-grid no-print">
+    <div class="ozet-kutu" onclick="durumOzetGoster('Hazırlandı')" style="border-color:#15803d;cursor:pointer" title="Hazırlanan tüm üretimleri tek tuşla gör">Hazırlandı<span id="s1" style="color:#15803d">0</span></div>
+    <div class="ozet-kutu" onclick="durumOzetGoster('Hazırlıkta')" style="border-color:#d97706;cursor:pointer" title="Hazırlıkta olan tüm üretimleri tek tuşla gör">Hazırlıkta<span id="s2" style="color:#d97706">0</span></div>
+    <div class="ozet-kutu" onclick="durumOzetGoster('Beklemede')" style="border-color:#c8102e;cursor:pointer" title="Beklemede olanları göster">Beklemede<span id="s3" style="color:#c8102e">0</span></div>
+    <div class="ozet-kutu" onclick="envanterCekmeceToggle()" style="border-color:#0369a1;cursor:pointer" title="Envanter listesini aç">Envanter Kalemi<span id="s4" style="color:#0369a1">0</span></div>
   </div>
 
   <!-- 1. BÖLÜM: AKIM ŞEMALARI & ÜRETİM HAZIRLIK -->
@@ -156,6 +156,7 @@
       <button class="btn-turuncu" onclick="filtre='Hazırlıkta';ciz()">Hazırlıkta</button>
       <button class="btn-ikincil" onclick="filtre='Beklemede';ciz()">Beklemede</button>
       <input type="text" id="ara" oninput="ciz()" placeholder="Ebat, Hadde No, Yolluk veya Ortak Kasa Ara..." style="flex:1;min-width:220px">
+      <button class="btn-turuncu" onclick="tumunuBeklemedeYap()">Tümünü Beklemede Yap</button>
       <button class="btn-ikincil" onclick="listeyiTemizle()">Listeyi Temizle</button>
     </div>
 
@@ -358,6 +359,23 @@ function kaydet(bulutaGonder) {
     });
   }
 }
+function tumunuBeklemedeYap() {
+  if (typeof yetkiliMod !== "undefined" && !yetkiliMod) {
+    alert("Bu işlem için önce üst menüden Yönetici Kilidini açmalısınız!");
+    return;
+  }
+  if (!confirm("Tüm 662 akım şeması ürününün durumu 'Beklemede' olarak sıfırlansın mı?")) return;
+  let sayac = 0;
+  veri.forEach(function(x) {
+    if (!x.tabloTuru || x.tabloTuru === "AKIM") {
+      x.durum = "Beklemede";
+      sayac++;
+    }
+  });
+  kaydet(true);
+  ciz();
+  alert("Toplam " + sayac + " ürün 'Beklemede' durumuna sıfırlandı ve buluta kaydedildi!");
+}  
 function listeyiTemizle() {
   if (typeof yetkiliMod !== "undefined" && !yetkiliMod) {
     alert("Bu işlem için önce sağ üstten Yönetici Kilidini açmalısınız!");
@@ -1564,7 +1582,7 @@ function raporResimWhatsApp() {
 const RF_BOLUMLER = [
   { baslik: "** ÜRETİME GİRİŞ HAZIRLIK **", kalemler: ["GİRİŞ YOLLUK", "ÇIKIŞ YOLLUK", "ÇIKIŞ SIYIRICI"] },
   { baslik: "** ÜRETİMDEN ÇIKAN BAKIM **", kalemler: ["GİRİŞ YOLLUK", "ÇIKIŞ YOLLUK", "ÇIKIŞ SIYIRICI"] },
-  { baslik: "** REKTEFİYE **", kalemler: ["REKTEFİYEYE GİDEN SIYIRICI", "REKTEFİYE İÇİN KULAKLARI SÖKÜLEN", "YEDEK RAFINDAN KULAK TAKILAN SIYIRICI", "REKTEFİYEDEN GELİP KULAK YAKILAN SIYIRICI"] },
+  { baslik: "** REKTEFİYE **", kalemler: ["REKTEFİYEYE GİDEN SIYIRICI", "REKTEFİYE İÇİN KULAKLARI SÖKÜLEN", "YEDEK RAFINDAN KULAK TAKILAN SIYIRICI", "REKTEFİYEDEN GELİP KULAK TAKILAN SIYIRICI"] },
   { baslik: "** HAZIRLANAN YENİ YOLLUK **", kalemler: ["YENİ YOLLUK/EKİPMAN MONTAJ", "KAYNATILAN YOLLUK/EKİPMAN", "HAZIRLANAN (KESİLEN) YOLLUK/EKİPMAN"] },
   { baslik: "** ATÖLYEYE GİDEN HAM DÖKÜM **", kalemler: ["ATÖLYEDE İŞLEME VERİLEN SIYIRICI", "ATÖLYEDE İŞLEME VERİLEN YENİ İMALAT YOLLUK/EKİPMAN"] }
 ];
@@ -1579,7 +1597,7 @@ const RF_HAFTALIK_KALEMLER = [
   "REKTEFİYEYE GİDEN SIYIRICI",
   "REKTEFİYE İÇİN KULAKLARI SÖKÜLEN",
   "YEDEK RAFINDAN KULAK TAKILAN SIYIRICI",
-  "REKTEFİYEDEN GELİP KULAK YAKILAN SIYIRICI",
+  "REKTEFİYEDEN GELİP KULAK TAKILAN SIYIRICI",
   "YENİ YOLLUK/EKİPMAN MONTAJ",
   "KAYNATILAN YOLLUK/EKİPMAN",
   "HAZIRLANAN (KESİLEN) YOLLUK/EKİPMAN",
