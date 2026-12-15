@@ -2257,7 +2257,7 @@ function pwaUygulamaYukle() {
   }, 30000);
 
   a2TalepRozetYenile();
-// 1 & 2: Sol kenardaki iki dikey şeridi ve sağ alttaki "Uygulamayı Telefona Yükle" butonunu gizle
+  // 1 & 2: Sadece sol kenardaki dikey şeritleri ve sağ alttaki "Uygulamayı Telefona Yükle" butonunu gizle
   function a2FazlaliklariTemizle() {
     document.querySelectorAll("button, div, a, span").forEach(function(el) {
       let txt = (el.textContent || "").trim();
@@ -2270,10 +2270,12 @@ function pwaUygulamaYukle() {
     });
   }
 
-  // 3: Kırmızı Başlıklı Tablo Rapor Formunu 3. Bölüme Yerleştir ve Menüye Bağla
+  // 3: Kırmızı Başlıklı Günlük / Haftalık Tablo Formunu 3. Bölüme Güvenle Yerleştir
   function a2TabloFormunuAnaSayfayaTasi() {
     a2FazlaliklariTemizle();
-    let rfCekmece = document.getElementById("raporCekmece");
+    let rfCekmece = document.getElementById("raporCekmece") || Array.from(document.querySelectorAll("div")).find(d =>
+      d.querySelector("table") && (d.textContent || "").includes("KASA VE YOLLUK RAPOR FORMU") && d.offsetWidth < window.innerWidth * 0.99
+    );
     let bolum3Baslik = Array.from(document.querySelectorAll("h2, h3, b, div")).find(x =>
       x.children.length === 0 && (x.textContent || "").includes("3. Vardiya Planlama")
     );
@@ -2281,13 +2283,15 @@ function pwaUygulamaYukle() {
     if (rfCekmece && bolum3Baslik) {
       let bolum3Kart = bolum3Baslik.closest(".kart") || bolum3Baslik.parentElement;
       if (bolum3Kart && !rfCekmece.contains(bolum3Kart)) {
-        rfCekmece.style.cssText = "position:static !important; left:auto !important; top:auto !important; width:100% !important; max-width:100% !important; height:auto !important; transform:none !important; display:block !important; box-shadow:none !important; z-index:1 !important; margin-bottom:12px;";
+        rfCekmece.style.cssText = "position:static !important; left:auto !important; right:auto !important; top:auto !important; width:100% !important; max-width:100% !important; height:auto !important; max-height:none !important; transform:none !important; display:block !important; visibility:visible !important; opacity:1 !important; box-shadow:none !important; z-index:1 !important; margin-bottom:14px;";
         rfCekmece.querySelectorAll("button").forEach(b => {
           if ((b.textContent || "").includes("Kapat")) b.style.display = "none";
         });
-        Array.from(bolum3Kart.children).forEach(c => {
-          if (c.id !== "raporListe" && !c.querySelector("#raporListe") && c !== rfCekmece) {
-            c.style.display = "none";
+        // Sadece eski düz metin rapor textarea'sını ve eski kaydet satırını gizle, tabloya dokunma
+        bolum3Kart.querySelectorAll("textarea").forEach(ta => {
+          if (!rfCekmece.contains(ta)) {
+            let satirKutu = ta.closest("div");
+            if (satirKutu && satirKutu !== bolum3Kart) satirKutu.style.display = "none";
           }
         });
         if (bolum3Kart.firstChild !== rfCekmece) {
@@ -2308,79 +2312,85 @@ function pwaUygulamaYukle() {
     });
   }
 
-  // 4: Kayıtlı raporda turuncu "Güncelle" butonuna basıldığında tüm satırları ve notları üstteki Tablo Formuna yükle
+  // 4 & 5: Turuncu "Güncelle" butonu, Kaydet ve WhatsApp PNG çıktısı (fonksiyon adına bağımsız doğrudan yakalama)
   let duzenlenenRaporId = null;
 
-  function a2GuncellemeKancasiKur() {
-    if (typeof window.raporDuzenle === "function" && !window.raporDuzenle._a2Bagli) {
-      window.raporDuzenle = function(id) {
-        let kayit = (typeof raporlar !== "undefined" && Array.isArray(raporlar))
-          ? raporlar.find(r => String(r.id) === String(id))
-          : null;
-        if (!kayit) return;
-
-        duzenlenenRaporId = kayit.id;
-        let rfCekmece = document.getElementById("raporCekmece");
-        if (!rfCekmece) return;
-
-        let sekme1 = Array.from(rfCekmece.querySelectorAll("button")).find(b => (b.textContent || "").includes("Günlük Vardiya Raporu"));
-        if (sekme1) sekme1.click();
-        let temizleBtn = Array.from(rfCekmece.querySelectorAll("button")).find(b => (b.textContent || "").includes("Formu Temizle"));
-        if (temizleBtn) temizleBtn.click();
-
-        setTimeout(function() {
-          rfCekmece.scrollIntoView({ behavior: "smooth", block: "start" });
-
-          let tarihInp = rfCekmece.querySelector("input[type='date']");
-          let vardiyaSel = rfCekmece.querySelector("select");
-          let personelInp = Array.from(rfCekmece.querySelectorAll("input[type='text']")).find(i => (i.placeholder || "").includes("Vardiya"));
-          if (tarihInp && kayit.tarih) tarihInp.value = kayit.tarih;
-          if (vardiyaSel && kayit.vardiya) vardiyaSel.value = kayit.vardiya;
-          if (personelInp && kayit.personel) personelInp.value = kayit.personel;
-
-          let satirlar = (kayit.metin || "").split("\n");
-          let tabloSatirlari = Array.from(rfCekmece.querySelectorAll("table tr")).filter(tr => tr.querySelectorAll("input").length >= 2);
-          let aciklamaSatirlari = [];
-
-          satirlar.forEach(s => {
-            let temiz = s.trim();
-            if (!temiz) return;
-            temiz.split("|").forEach(parca => {
-              let p = parca.trim();
-              let m = p.match(/^([^:]+):\s*(.+?)\s*\((\d+)\s*Adet\)(?:\s*\[([^\]]*)\])?/i);
-              if (m) {
-                let turAd = m[1].trim().toUpperCase();
-                let ebatAd = m[2].trim();
-                let adetVal = m[3].trim();
-                let saatler = (m[4] || "").split("-");
-                let hedefTr = tabloSatirlari.find(tr => (tr.cells[0]?.textContent || "").trim().toUpperCase() === turAd);
-                if (hedefTr) {
-                  let inps = hedefTr.querySelectorAll("input");
-                  if (inps[0]) inps[0].value = ebatAd;
-                  if (inps[1]) inps[1].value = adetVal;
-                  if (inps[2] && saatler[0]) inps[2].value = saatler[0].trim();
-                  if (inps[3] && saatler[1]) inps[3].value = saatler[1].trim();
-                  return;
-                }
-              }
-              if (p) aciklamaSatirlari.push(p.replace(/^\*+\s*/, ""));
-            });
-          });
-
-          let notArea = rfCekmece.querySelector("textarea");
-          if (notArea) notArea.value = aciklamaSatirlari.join("\n");
-        }, 80);
-      };
-      window.raporDuzenle._a2Bagli = true;
-    }
-  }
-
-  // 5: Kaydet ve Tablo Formu WhatsApp PNG Çıktısı
   document.addEventListener("click", function(e) {
     let btn = e.target.closest("button");
     if (!btn) return;
     let txt = (btn.textContent || "").trim();
 
+    // Turuncu "Güncelle" butonuna basıldığında (rapor listesi içindeki)
+    if (txt === "Güncelle" && !btn.closest("#raporCekmece")) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+
+      let kart = btn.closest("[id^='raporKart_']") || btn.parentElement.parentElement;
+      let kartMetni = (kart ? kart.textContent : "").trim();
+      let idAttr = (btn.getAttribute("onclick") || "").match(/\d+/);
+      let kayit = null;
+
+      if (typeof raporlar !== "undefined" && Array.isArray(raporlar)) {
+        if (idAttr) kayit = raporlar.find(r => String(r.id) === idAttr[0]);
+        if (!kayit && kart && kart.id) kayit = raporlar.find(r => String(r.id) === kart.id.replace("raporKart_", ""));
+        if (!kayit) kayit = raporlar.find(r => r.metin && kartMetni.includes(r.metin.slice(0, 30)));
+      }
+      if (!kayit) return;
+
+      duzenlenenRaporId = kayit.id;
+      let rfCekmece = document.getElementById("raporCekmece") || Array.from(document.querySelectorAll("div")).find(d => d.querySelector("table") && (d.textContent || "").includes("KASA VE YOLLUK RAPOR FORMU"));
+      if (!rfCekmece) return;
+
+      let sekme1 = Array.from(rfCekmece.querySelectorAll("button")).find(b => (b.textContent || "").includes("Günlük Vardiya Raporu"));
+      if (sekme1) sekme1.click();
+      let temizleBtn = Array.from(rfCekmece.querySelectorAll("button")).find(b => (b.textContent || "").includes("Formu Temizle"));
+      if (temizleBtn) temizleBtn.click();
+
+      setTimeout(function() {
+        rfCekmece.scrollIntoView({ behavior: "smooth", block: "start" });
+
+        let tarihInp = rfCekmece.querySelector("input[type='date']");
+        let vardiyaSel = rfCekmece.querySelector("select");
+        let personelInp = Array.from(rfCekmece.querySelectorAll("input[type='text']")).find(i => (i.placeholder || "").includes("Vardiya"));
+        if (tarihInp && kayit.tarih) tarihInp.value = kayit.tarih;
+        if (vardiyaSel && kayit.vardiya) vardiyaSel.value = kayit.vardiya;
+        if (personelInp && kayit.personel) personelInp.value = kayit.personel;
+
+        let satirlar = (kayit.metin || "").split("\n");
+        let tabloSatirlari = Array.from(rfCekmece.querySelectorAll("table tr")).filter(tr => tr.querySelectorAll("input").length >= 2);
+        let aciklamaSatirlari = [];
+
+        satirlar.forEach(s => {
+          let temiz = s.trim();
+          if (!temiz) return;
+          temiz.split("|").forEach(parca => {
+            let p = parca.trim();
+            let m = p.match(/^([^:]+):\s*(.+?)\s*\((\d+)\s*Adet\)(?:\s*\[([^\]]*)\])?/i);
+            if (m) {
+              let turAd = m[1].trim().toUpperCase();
+              let ebatAd = m[2].trim();
+              let adetVal = m[3].trim();
+              let saatler = (m[4] || "").split("-");
+              let hedefTr = tabloSatirlari.find(tr => (tr.cells[0]?.textContent || "").trim().toUpperCase() === turAd);
+              if (hedefTr) {
+                let inps = hedefTr.querySelectorAll("input");
+                if (inps[0]) inps[0].value = ebatAd;
+                if (inps[1]) inps[1].value = adetVal;
+                if (inps[2] && saatler[0]) inps[2].value = saatler[0].trim();
+                if (inps[3] && saatler[1]) inps[3].value = saatler[1].trim();
+                return;
+              }
+            }
+            if (p) aciklamaSatirlari.push(p.replace(/^\*+\s*/, ""));
+          });
+        });
+
+        let notArea = rfCekmece.querySelector("textarea");
+        if (notArea) notArea.value = aciklamaSatirlari.join("\n");
+      }, 80);
+    }
+
+    // Güncelleme kaydı tamamlandığında eski kaydı silip güncel halini buluta yaz
     if ((txt.includes("Günlük Raporu Kaydet") || txt.includes("Haftalık Raporu Kaydet")) && duzenlenenRaporId !== null) {
       let silinecekId = duzenlenenRaporId;
       duzenlenenRaporId = null;
@@ -2393,11 +2403,12 @@ function pwaUygulamaYukle() {
       }, 400);
     }
 
-    if (txt.includes("Raporu Resim İndir / WhatsApp") && btn.closest("#raporCekmece")) {
-      e.stopImmediatePropagation();
-      e.preventDefault();
-      let hedefForm = document.getElementById("raporCekmece");
+    // Tablo formundaki "Raporu Resim İndir / WhatsApp" butonundan yüksek çözünürlüklü PNG indir
+    if (txt.includes("Raporu Resim İndir / WhatsApp")) {
+      let hedefForm = btn.closest("#raporCekmece") || Array.from(document.querySelectorAll("div")).find(d => d.querySelector("table") && d.contains(btn));
       if (hedefForm && typeof html2canvas !== "undefined") {
+        e.stopImmediatePropagation();
+        e.preventDefault();
         let altBtnBar = btn.parentElement;
         if (altBtnBar) altBtnBar.style.visibility = "hidden";
         html2canvas(hedefForm, { scale: 2, backgroundColor: "#ffffff", useCORS: true }).then(canvas => {
@@ -2415,10 +2426,9 @@ function pwaUygulamaYukle() {
   }, true);
 
   setTimeout(a2TabloFormunuAnaSayfayaTasi, 350);
-  setInterval(function() {
-    a2FazlaliklariTemizle();
-    a2GuncellemeKancasiKur();
-  }, 1000);
+  setInterval(a2FazlaliklariTemizle, 1500);
+})();
+</script>
 })();
 </script>})();
 </script>
