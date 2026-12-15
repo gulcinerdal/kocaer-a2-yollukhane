@@ -2313,63 +2313,113 @@ function pwaUygulamaYukle() {
   }
 
   // 4: Kayıtlı raporda "Düzenle" butonuna basıldığında bilgileri yukarıdaki Tablo Formuna yükle ve buluta güncelle
+  // 4: Kayıtlı raporda turuncu "Güncelle" butonuna basıldığında tüm bilgileri ve satırları yukarıdaki Tablo Formuna yükle
   let duzenlenenRaporId = null;
   document.addEventListener("click", function(e) {
     let btn = e.target.closest("button");
     if (!btn) return;
     let txt = (btn.textContent || "").trim();
 
-    if (txt.includes("Düzenle") && btn.closest("[id^='raporKart_']")) {
+    if ((txt === "Güncelle" || txt.includes("Güncelle")) && !txt.includes("Bulut") && !btn.closest("#raporCekmece")) {
       e.stopImmediatePropagation();
-      let kart = btn.closest("[id^='raporKart_']");
-      let id = Number(kart.id.replace("raporKart_", ""));
-      let kayit = (typeof raporlar !== "undefined" && Array.isArray(raporlar)) ? raporlar.find(r => r.id === id) : null;
+      e.preventDefault();
+      let kart = btn.closest("[id^='raporKart_']") || btn.parentElement;
+      let idStr = kart && kart.id ? kart.id.replace("raporKart_", "") : "";
+      let kayit = (typeof raporlar !== "undefined" && Array.isArray(raporlar))
+        ? raporlar.find(r => String(r.id) === idStr || (kart.textContent || "").includes(r.metin ? r.metin.slice(0, 35) : "___"))
+        : null;
       if (!kayit) return;
 
-      duzenlenenRaporId = id;
-      let rfCekmece = document.getElementById("raporCekmece") || Array.from(document.querySelectorAll("div")).find(d => d.id !== "" && (d.textContent || "").includes("KASA VE YOLLUK RAPOR FORMU"));
-      if (rfCekmece) {
+      duzenlenenRaporId = kayit.id;
+      let rfCekmece = document.getElementById("raporCekmece");
+      if (!rfCekmece) return;
+
+      // Önce 1. Günlük Vardiya Raporu sekmesine geç ve formu temizle
+      let sekme1 = Array.from(rfCekmece.querySelectorAll("button")).find(b => (b.textContent || "").includes("Günlük Vardiya Raporu"));
+      if (sekme1) sekme1.click();
+      let temizleBtn = Array.from(rfCekmece.querySelectorAll("button")).find(b => (b.textContent || "").includes("Formu Temizle"));
+      if (temizleBtn) temizleBtn.click();
+
+      setTimeout(function() {
         rfCekmece.scrollIntoView({ behavior: "smooth", block: "start" });
+
+        // Üst bilgileri (Tarih, Vardiya, Personel) doldur
         let tarihInp = rfCekmece.querySelector("input[type='date']");
         let vardiyaSel = rfCekmece.querySelector("select");
         let personelInp = Array.from(rfCekmece.querySelectorAll("input[type='text']")).find(i => (i.placeholder || "").includes("Vardiya"));
-        let notArea = rfCekmece.querySelector("textarea");
         if (tarihInp && kayit.tarih) tarihInp.value = kayit.tarih;
         if (vardiyaSel && kayit.vardiya) vardiyaSel.value = kayit.vardiya;
         if (personelInp && kayit.personel) personelInp.value = kayit.personel;
-        if (notArea) notArea.value = kayit.metin || "";
-        alert("Kayıt yukarıdaki form alanına yüklendi. Değişikliği yapıp 'Raporu Kaydet' butonuna bastığınızda bulutta güncellenecektir.");
-      }
+
+        // Kayıt metnini tablo satırlarına ve Açıklamalar kutusuna ayrıştır
+        let satirlar = (kayit.metin || "").split("\n");
+        let tabloSatirlari = Array.from(rfCekmece.querySelectorAll("table tr")).filter(tr => tr.querySelectorAll("input").length >= 2);
+        let aciklamaSatirlari = [];
+
+        satirlar.forEach(s => {
+          let temiz = s.trim();
+          if (!temiz) return;
+          // Örn: "GİRİŞ YOLLUK: 120 NPU (2 Adet) [08:30-15:45]" formatını yakala
+          let m = temiz.match(/^([^:]+):\s*(.+?)\s*\((\d+)\s*Adet\)(?:\s*\[([^\]]*)\])?/i);
+          if (m) {
+            let turAd = m[1].trim().toUpperCase();
+            let ebatAd = m[2].trim();
+            let adetVal = m[3].trim();
+            let saatler = (m[4] || "").split("-");
+            let hedefTr = tabloSatirlari.find(tr => (tr.cells[0]?.textContent || "").trim().toUpperCase() === turAd);
+            if (hedefTr) {
+              let inps = hedefTr.querySelectorAll("input");
+              if (inps[0]) inps[0].value = ebatAd;
+              if (inps[1]) inps[1].value = adetVal;
+              if (inps[2] && saatler[0]) inps[2].value = saatler[0].trim();
+              if (inps[3] && saatler[1]) inps[3].value = saatler[1].trim();
+              return;
+            }
+          }
+          // Eşleşmeyen veya "*" ile başlayan notları Açıklamalar alanına aktar
+          aciklamaSatirlari.push(temiz.replace(/^\*+\s*/, ""));
+        });
+
+        let notArea = rfCekmece.querySelector("textarea");
+        if (notArea) notArea.value = aciklamaSatirlari.join("\n");
+      }, 80);
     }
 
-    if ((txt.includes("Raporu Kaydet") || txt.includes("Haftalık Raporu Kaydet")) && duzenlenenRaporId !== null) {
+    // Güncelleme kaydı tamamlandığında eski kaydı silip güncel halini buluta yaz
+    if ((txt.includes("Günlük Raporu Kaydet") || txt.includes("Haftalık Raporu Kaydet")) && duzenlenenRaporId !== null) {
+      let silinecekId = duzenlenenRaporId;
+      duzenlenenRaporId = null;
       setTimeout(function() {
         if (typeof raporlar !== "undefined" && Array.isArray(raporlar)) {
-          raporlar = raporlar.filter(r => r.id !== duzenlenenRaporId);
-          duzenlenenRaporId = null;
+          raporlar = raporlar.filter(r => r.id !== silinecekId);
           if (typeof kaydet === "function") kaydet(true, false);
           if (typeof raporCiz === "function") raporCiz();
         }
-      }, 300);
+      }, 350);
     }
 
-    // 5: WhatsApp PNG çıktısını doğrudan kırmızı başlıklı tablo formunun görüntüsü olarak indir
-    if (txt.includes("Resim İndir / WhatsApp") || txt.includes("WhatsApp PNG")) {
-      let hedefTablo = btn.closest("div[id^='rf']") || btn.closest("[id^='raporKart_']") || document.getElementById("raporCekmece");
-      if (hedefTablo && typeof html2canvas !== "undefined") {
-        setTimeout(function() {
-          html2canvas(hedefTablo, { scale: 2, backgroundColor: "#ffffff" }).then(canvas => {
-            let a = document.createElement("a");
-            a.download = "Kocaer_A2_Rapor_" + new Date().toISOString().slice(0,10) + ".png";
-            a.href = canvas.toDataURL("image/png");
-            a.click();
-          });
-        }, 150);
+    // 5: Tablo formundaki "Raporu Resim İndir / WhatsApp" butonuna basıldığında doğrudan bu kırmızı başlıklı tablonun PNG görüntüsünü al
+    if (txt.includes("Raporu Resim İndir / WhatsApp") && btn.closest("#raporCekmece")) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      let hedefForm = document.getElementById("raporCekmece");
+      if (hedefForm && typeof html2canvas !== "undefined") {
+        // PNG'de butonların görünmemesi için geçici gizle
+        let altBtnBar = btn.parentElement;
+        if (altBtnBar) altBtnBar.style.visibility = "hidden";
+        html2canvas(hedefForm, { scale: 2, backgroundColor: "#ffffff", useCORS: true }).then(canvas => {
+          if (altBtnBar) altBtnBar.style.visibility = "visible";
+          let a = document.createElement("a");
+          let tarihVal = hedefForm.querySelector("input[type='date']")?.value || new Date().toISOString().slice(0, 10);
+          a.download = "Kocaer_A2_Vardiya_Raporu_" + tarihVal + ".png";
+          a.href = canvas.toDataURL("image/png");
+          a.click();
+        }).catch(() => {
+          if (altBtnBar) altBtnBar.style.visibility = "visible";
+        });
       }
     }
   }, true);
-
-  setTimeout(a2TabloFormunuAnaSayfayaTasi, 350);
   setInterval(a2FazlaliklariTemizle, 1500);
 })();
 </script>
