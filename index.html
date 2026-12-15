@@ -1962,475 +1962,165 @@ function pwaUygulamaYukle() {
   setTimeout(otomatikBulutBaslat, 600);
 })();
 </script>
-  <!-- === KOCAER A2 YOLLUKHANE 9 MADDE EKLENTİ PAKETİ === -->
-<style>
-  /* Madde 2: Açıklamalar koyu siyah, kalın, iri punto */
-  .a2-aciklama-kutu, [id*="aciklama"], .kart div[style*="dashed"], .kart div[style*="fffbeb"] {
-    color: #000000 !important;
-    font-weight: 800 !important;
-    font-size: 15px !important;
-    line-height: 1.45 !important;
-  }
-  /* Madde 6: Eski sarı/kilitli görünüm temizliği ve net Excel tablo çizgileri */
-  .sema-tablo, table { border-collapse: collapse !important; }
-  .sema-tablo th, .sema-tablo td { border: 1px solid #94a3b8 !important; color: #0f172a; }
-
-  /* Madde 8 & 9: Sol Üst Kompakt Menü ve Sağ Üst Arama Çubuğu */
-  #a2UstSabitBar {
-    position: sticky; top: 0; z-index: 9990;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    background: rgba(255,255,255,0.96); backdrop-filter: blur(6px);
-    padding: 6px 10px; border-bottom: 2px solid #c8102e; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-  }
-  .a2-ust-btn {
-    border: none; border-radius: 6px; padding: 7px 11px; font-weight: 800; font-size: 12px;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
-  }
-  #a2SolMenuBtn { background: #1e293b; color: #fff; }
-  #a2SagAraBtn { background: #0369a1; color: #fff; }
-
-  /* Kompakt Açılır Menü (Telefon ekranını kaplamayan boyut) */
-  #a2KompaktMenu {
-    display: none; position: fixed; top: 46px; left: 10px; width: 275px; max-width: 85vw;
-    max-height: 78vh; overflow-y: auto; background: #ffffff; border: 2px solid #1e293b;
-    border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.22); z-index: 9995; padding: 10px;
-  }
-  .a2-menu-item {
-    width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 5px; border: 1px solid #e2e8f0;
-    border-radius: 6px; background: #f8fafc; font-weight: 700; font-size: 12.5px; color: #0f172a; cursor: pointer;
-  }
-  .a2-menu-item:hover { background: #fee2e2; border-color: #c8102e; }
-
-  /* Modallar */
-  .a2-modal-arka {
-    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55);
-    z-index: 9998; align-items: center; justify-content: center; padding: 12px;
-  }
-  .a2-modal-kutu {
-    background: #fff; width: 100%; max-width: 540px; max-height: 84vh; overflow-y: auto;
-    border-radius: 10px; padding: 14px; border-top: 5px solid #c8102e; box-shadow: 0 12px 30px rgba(0,0,0,0.25);
-  }
+  <style id="a2FinalStil">
+  /* 1. Sol dikey kulakçıkları ve sağ alt uygulama yükle butonunu gizle */
+  #uygulamaYukleBtn, #pwaInstallBtn, .pwa-btn, [id*="yukle"], [id*="install"] { display: none !important; }
+  /* 2. Kompakt Sol Üst Menü */
+  #a2MenuBtn { position: fixed; top: 10px; left: 10px; z-index: 9999; background: #1e293b; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  #a2MenuPanel { display: none; position: fixed; top: 46px; left: 10px; z-index: 9999; width: 255px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,.2); padding: 8px; font-family: Arial, sans-serif; }
+  #a2MenuPanel.acik { display: block; }
+  .a2-m-item { display: block; width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 4px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 5px; font-size: 12px; font-weight: 700; color: #0f172a; cursor: pointer; }
+  .a2-m-item:hover { background: #fee2e2; border-color: #c8102e; color: #c8102e; }
 </style>
-  <!-- Parça B: Üst Sabit Bar, Kompakt Menü ve Modallar -->
-<div id="a2UstSabitBar">
-  <button id="a2SolMenuBtn" class="a2-ust-btn" onclick="a2MenuAcKapa()">☰ Menü <span id="a2MenuRozet" style="display:none;background:#c8102e;color:#fff;padding:1px 6px;border-radius:10px;font-size:11px">0</span></button>
-  <span style="font-size:11px;font-weight:800;color:#475569" id="a2SessizSyncBilgi">Bulut Hazır</span>
-  <button id="a2SagAraBtn" class="a2-ust-btn" onclick="a2ModalAc('a2AramaModal')">🔍 Ürün &amp; Envanter Ara</button>
+
+<button id="a2MenuBtn" type="button">☰ Menü</button>
+<div id="a2MenuPanel">
+  <div style="font-size:11px;font-weight:900;color:#c8102e;padding:4px 6px 6px;border-bottom:1px solid #e2e8f0;margin-bottom:6px">KOCAER A2 HIZLI MENÜ</div>
+  <button class="a2-m-item" type="button" id="a2BtnEnv">📦 Envanter Listesine Git</button>
+  <button class="a2-m-item" type="button" id="a2BtnRapor">📋 Günlük / Haftalık Tablo Formu</button>
+  <button class="a2-m-item" type="button" id="a2BtnHazir">✅ Hazırlandı Olanları Gör</button>
+  <button class="a2-m-item" type="button" id="a2BtnHazirlik">⏳ Hazırlıkta Olanları Gör</button>
+  <button class="a2-m-item" type="button" id="a2BtnSifirla">🔄 Tümünü Beklemede Yap</button>
+  <button class="a2-m-item" type="button" id="a2BtnPwa">📲 iOS / Android Telefona Yükle</button>
 </div>
 
-<div id="a2KompaktMenu">
-  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin-bottom:8px">
-    <b style="color:#c8102e;font-size:13px">KOCAER A2 HIZLI MENÜ</b>
-    <button onclick="a2MenuAcKapa()" style="border:none;background:none;font-weight:900;font-size:15px;cursor:pointer">✕</button>
-  </div>
-  <button class="a2-menu-item" onclick="a2BolumeGit('envanter')">📦 Envanter Listesine Git</button>
-  <button class="a2-menu-item" onclick="a2BolumeGit('rapor')">📝 Vardiya Raporuna Git</button>
-  <button class="a2-menu-item" onclick="a2ModalAc('a2TalepModal')">📢 Güncelleme Talebi Bildir <span id="a2TalepSayiBadge" style="background:#f59e0b;color:#000;padding:1px 5px;border-radius:8px;font-size:11px">0</span></button>
-  <button class="a2-menu-item" onclick="a2DurumListeAc('Hazırlandı')">✅ Hazırlandı Olanları Gör</button>
-  <button class="a2-menu-item" onclick="a2DurumListeAc('Hazırlıkta')">⏳ Hazırlıkta Olanları Gör</button>
-  <button class="a2-menu-item" style="background:#fef2f2;color:#b91c1c" onclick="a2TumunuBeklemedeYap()">🔄 Tüm 662 Ürünü Beklemede Yap (Yetkili)</button>
-  <button class="a2-menu-item" style="background:#eff6ff;color:#1d4ed8" onclick="a2PwaKurulumBilgi()">📲 iOS / Android Telefona Yükle</button>
-</div>
-
-<!-- Arama Modalı -->
-<div id="a2AramaModal" class="a2-modal-arka" onclick="if(event.target===this)a2ModalKapat('a2AramaModal')">
-  <div class="a2-modal-kutu">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <b style="color:#0369a1;font-size:15px">🔍 Hızlı Ürün &amp; Envanter Arama</b>
-      <button onclick="a2ModalKapat('a2AramaModal')" style="border:none;background:#e2e8f0;border-radius:5px;padding:4px 8px;font-weight:bold;cursor:pointer">✕</button>
-    </div>
-    <input type="text" id="a2AramaInput" oninput="a2HizliAra()" placeholder="Ebat, kasa kodu, sıyırıcı veya hadde no yazın..." style="width:100%;padding:9px;border:2px solid #0369a1;border-radius:6px;font-size:14px;box-sizing:border-box;margin-bottom:8px">
-    <div id="a2AramaSonuc" style="font-size:12.5px"></div>
-  </div>
-</div>
-
-<!-- Güncelleme Talebi Modalı (Salt Okunur Modda Açık) -->
-<div id="a2TalepModal" class="a2-modal-arka" onclick="if(event.target===this)a2ModalKapat('a2TalepModal')">
-  <div class="a2-modal-kutu">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <b style="color:#b45309;font-size:15px">📢 Güncelleme / Düzeltme Talebi (Personele Açık)</b>
-      <button onclick="a2ModalKapat('a2TalepModal')" style="border:none;background:#e2e8f0;border-radius:5px;padding:4px 8px;font-weight:bold;cursor:pointer">✕</button>
-    </div>
-    <input type="text" id="a2TalepKim" placeholder="Adınız / Vardiya" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:5px;margin-bottom:6px;box-sizing:border-box">
-    <input type="text" id="a2TalepEbat" placeholder="İlgili Ebat / Kasa / Sıyırıcı" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:5px;margin-bottom:6px;box-sizing:border-box">
-    <textarea id="a2TalepNot" rows="3" placeholder="Değişmesi veya eklenmesi gereken ölçüyü/notu yazın..." style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:5px;margin-bottom:6px;box-sizing:border-box"></textarea>
-    <button onclick="a2TalepGonder()" style="width:100%;padding:9px;background:#d97706;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer">Talebi Yöneticilere İlet</button>
-    <div id="a2TalepListe" style="margin-top:10px;font-size:12px"></div>
-  </div>
-</div>
-
-<!-- Hazırlandı / Hazırlıkta Hızlı Liste Modalı -->
-<div id="a2DurumModal" class="a2-modal-arka" onclick="if(event.target===this)a2ModalKapat('a2DurumModal')">
-  <div class="a2-modal-kutu">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <b id="a2DurumModalBaslik" style="color:#c8102e;font-size:15px">Üretim Listesi</b>
-      <button onclick="a2ModalKapat('a2DurumModal')" style="border:none;background:#e2e8f0;border-radius:5px;padding:4px 8px;font-weight:bold;cursor:pointer">✕</button>
-    </div>
-    <div id="a2DurumModalIcerik" style="font-size:12.5px"></div>
-  </div>
-</div>
-  <script>
+<script>
 (function() {
-  // Üst barı sayfanın en başına taşı
-  document.addEventListener("DOMContentLoaded", function() {
-    let bar = document.getElementById("a2UstSabitBar");
-    if (bar && document.body.firstChild !== bar) {
-      document.body.insertBefore(bar, document.body.firstChild);
-    }
-    // Madde 5: Üstteki Hazırlandı ve Hazırlıkta özet kartlarına tıklanınca listeyi aç
-    document.querySelectorAll(".ozet-kart, .kart, div").forEach(function(el) {
-      if (el.children.length <= 3 && el.textContent) {
-        let t = el.textContent.trim();
-        if (/^Hazırlandı\s*\d+$/.test(t)) {
-          el.style.cursor = "pointer";
-          el.title = "Hazırlandı olan üretimleri listelemek için tıklayın";
-          el.onclick = function() { a2DurumListeAc("Hazırlandı"); };
-        } else if (/^Hazırlıkta\s*\d+$/.test(t)) {
-          el.style.cursor = "pointer";
-          el.title = "Hazırlıkta olan üretimleri listelemek için tıklayın";
-          el.onclick = function() { a2DurumListeAc("Hazırlıkta"); };
-        }
-      }
+  const menuBtn = document.getElementById("a2MenuBtn");
+  const menuPanel = document.getElementById("a2MenuPanel");
+  menuBtn.onclick = () => menuPanel.classList.toggle("acik");
+
+  // Fazlalıkları (sol 2 kulakçık + sağ alt yükle butonu) gizle
+  function temizle() {
+    document.querySelectorAll("button, div, a").forEach(el => {
+      const t = (el.textContent || "").trim();
+      if (t.includes("Uygulamayı Telefona Yükle") && el.offsetWidth < 300 && el.offsetHeight < 70) el.style.display = "none";
+      if ((t === "Envanter Listesi" || t === "Vardiya Rapor Formu") && el.offsetWidth > 0 && el.offsetWidth < 60) el.style.display = "none";
+      if (el.children.length === 0 && t.includes("YAKILAN")) el.textContent = t.replace(/YAKILAN/g, "TAKILAN");
     });
-  });
+  }
 
-  window.a2MenuAcKapa = function() {
-    let m = document.getElementById("a2KompaktMenu");
-    if (m) m.style.display = (m.style.display === "block") ? "none" : "block";
-  };
-
-  window.a2ModalAc = function(id) {
-    let m = document.getElementById("a2KompaktMenu");
-    if (m) m.style.display = "none";
-    let el = document.getElementById(id);
-    if (el) el.style.display = "flex";
-    if (id === "a2AramaModal") {
-      setTimeout(() => { let inp = document.getElementById("a2AramaInput"); if (inp) inp.focus(); }, 80);
+  // Kırmızı başlıklı Tablo Rapor Formunu 3. Bölüme yerleştir
+  function tabloFormunuYerlestir() {
+    temizle();
+    const rf = document.getElementById("raporCekmece") || Array.from(document.querySelectorAll("div")).find(d => d.querySelector("table") && (d.textContent || "").includes("KASA VE YOLLUK RAPOR FORMU"));
+    const b3 = Array.from(document.querySelectorAll("h2, h3, b, div")).find(x => x.children.length === 0 && (x.textContent || "").includes("3. Vardiya Planlama"));
+    if (rf && b3) {
+      const kart = b3.closest(".kart") || b3.parentElement;
+      if (kart && !rf.contains(kart)) {
+        rf.style.cssText = "position:static!important;left:auto!important;top:auto!important;width:100%!important;max-width:100%!important;height:auto!important;transform:none!important;display:block!important;box-shadow:none!important;z-index:1!important;margin-bottom:12px;";
+        rf.querySelectorAll("button").forEach(b => { if ((b.textContent || "").includes("Kapat")) b.style.display = "none"; });
+        kart.querySelectorAll("textarea").forEach(ta => { if (!rf.contains(ta) && ta.parentElement !== kart) ta.parentElement.style.display = "none"; });
+        if (kart.firstChild !== rf) kart.insertBefore(rf, kart.firstChild);
+      }
     }
-    if (id === "a2TalepModal") a2TalepListeCiz();
-  };
+    document.getElementById("a2BtnRapor").onclick = () => { menuPanel.classList.remove("acik"); (rf || b3)?.scrollIntoView({ behavior: "smooth" }); };
+  }
 
-  window.a2ModalKapat = function(id) {
-    let el = document.getElementById(id);
-    if (el) el.style.display = "none";
+  // Menü aksiyonları
+  document.getElementById("a2BtnEnv").onclick = () => {
+    menuPanel.classList.remove("acik");
+    const envBtn = Array.from(document.querySelectorAll("button, div")).find(el => (el.textContent || "").trim() === "Envanter Listesi" && typeof el.onclick === "function");
+    if (envBtn) envBtn.onclick();
   };
-
-  window.a2BolumeGit = function(hedef) {
-    let m = document.getElementById("a2KompaktMenu");
-    if (m) m.style.display = "none";
-    if (hedef === "envanter") {
-      let btn = Array.from(document.querySelectorAll("button, div")).find(x => x.textContent && x.textContent.includes("Envanter Listesi") && x.onclick);
-      if (btn) btn.click();
-    } else if (hedef === "rapor") {
-      let el = Array.from(document.querySelectorAll("h2, h3, b, div")).find(x => x.textContent && x.textContent.includes("Vardiya Planlama"));
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-  window.a2HizliAra = function() {
-    let q = (document.getElementById("a2AramaInput").value || "").trim().toLowerCase();
-    let alan = document.getElementById("a2AramaSonuc");
-    if (!q) { alan.innerHTML = '<div style="color:#64748b">Aramak için ebat, kasa kodu veya sıyırıcı adı yazın.</div>'; return; }
-    let vListe = (typeof veri !== "undefined" && Array.isArray(veri)) ? veri : [];
-    let eListe = (typeof envanter !== "undefined" && Array.isArray(envanter)) ? envanter : [];
-    let envSonuc = eListe.filter(e => `${e.ad || ""} ${e.olcu || ""} ${e.tur || ""}`.toLowerCase().includes(q)).slice(0, 20);
-    let akimSonuc = vListe.filter(v => `${v.seri || ""} ${v.ebat || ""} ${v.tip || ""} ${v.giris || ""} ${v.cikis || ""} ${v.haddeNo || ""}`.toLowerCase().includes(q)).slice(0, 20);
-    let html = "";
-    if (envSonuc.length) {
-      html += `<div style="font-weight:800;color:#c8102e;margin-bottom:4px">📦 Envanter (${envSonuc.length})</div>` +
-        envSonuc.map(e => `<div style="padding:6px;border:1px solid #cbd5e1;border-radius:5px;margin-bottom:4px;background:#f8fafc"><b>${e.ad}</b> (${e.tur || "-"}) — Stok: <b>${e.stok ?? 0}</b> | Ortak: <b>${e.ortak ?? 0}</b> <small>${e.olcu || ""}</small></div>`).join("");
-    }
-    if (akimSonuc.length) {
-      html += `<div style="font-weight:800;color:#0369a1;margin:8px 0 4px">📋 Akım Şeması (${akimSonuc.length})</div>` +
-        akimSonuc.map(v => `<div style="padding:6px;border:1px solid #cbd5e1;border-radius:5px;margin-bottom:4px"><b>${v.seri || v.ebat || v.tip}</b> — Hadde: <b>${v.haddeNo || "-"}</b> | Giriş: <b>${v.giris || "-"}</b> | Çıkış: <b>${v.cikis || "-"}</b> <span style="float:right;font-weight:bold;color:#15803d">${v.durum || "Beklemede"}</span></div>`).join("");
-    }
-    alan.innerHTML = html || '<div style="color:#64748b">Eşleşen kayıt bulunamadı.</div>';
-  };
-
-  window.a2DurumListeAc = function(durumAdi) {
-    let vListe = (typeof veri !== "undefined" && Array.isArray(veri)) ? veri : [];
-    let eslesen = vListe.filter(x => (x.durum || "Beklemede") === durumAdi);
-    document.getElementById("a2DurumModalBaslik").textContent = `${durumAdi} Durumundaki Üretimler (${eslesen.length})`;
-    document.getElementById("a2DurumModalIcerik").innerHTML = eslesen.length
-      ? eslesen.map(v => `<div style="padding:7px;border:1px solid #cbd5e1;border-left:4px solid ${durumAdi==='Hazırlandı'?'#16a34a':'#f59e0b'};border-radius:5px;margin-bottom:5px"><b>${v.seri || v.ebat || v.tip}</b> — Hadde/Paso: <b>${v.haddeNo || "-"}</b><br><small>Giriş: <b>${v.giris || "-"}</b> | Çıkış: <b>${v.cikis || "-"}</b></small></div>`).join("")
-      : `<div style="color:#64748b;padding:10px;text-align:center">Şu anda "${durumAdi}" durumunda kayıt bulunmuyor.</div>`;
-    a2ModalAc("a2DurumModal");
-  };
-
-  window.a2TumunuBeklemedeYap = function() {
-    if (typeof yetkiliMod !== "undefined" && !yetkiliMod) {
-      return alert("Tüm ürünleri Beklemede durumuna sıfırlamak için önce Yönetici Kilidini açmalısınız!");
-    }
-    if (!confirm("Tüm akım şeması kayıtları 'Beklemede' durumuna sıfırlansın mı?")) return;
-    if (typeof veri !== "undefined" && Array.isArray(veri)) {
-      veri.forEach(x => { x.durum = "Beklemede"; });
+  document.getElementById("a2BtnHazir").onclick = () => { menuPanel.classList.remove("acik"); if (typeof filtrele === "function") filtrele("Hazırlandı"); };
+  document.getElementById("a2BtnHazirlik").onclick = () => { menuPanel.classList.remove("acik"); if (typeof filtrele === "function") filtrele("Hazırlıkta"); };
+  document.getElementById("a2BtnSifirla").onclick = () => {
+    menuPanel.classList.remove("acik");
+    if (typeof yetkiliMod !== "undefined" && !yetkiliMod) return alert("Önce Yönetici Kilidini açın!");
+    if (confirm("Tüm kayıtlar Beklemede durumuna sıfırlansın mı?") && typeof veri !== "undefined") {
+      veri.forEach(x => x.durum = "Beklemede");
       if (typeof kaydet === "function") kaydet(true, false);
       if (typeof ciz === "function") ciz();
-      alert("Tüm kayıtlar 'Beklemede' durumuna sıfırlandı.");
     }
   };
-  // Madde 9: Salt okunur modda açık Güncelleme Talepleri (Bulut + Yerel)
-  let a2Talepler = JSON.parse(localStorage.getItem("a2_talepler_ek") || "[]");
-  function  {
-    let sayi = a2Talepler.length;
-    let r1 = document.getElementById("a2MenuRozet"), r2 = document.getElementById("a2TalepSayiBadge");
-    if (r1) { r1.style.display = sayi ? "inline-block" : "none"; r1.textContent = sayi; }
-    if (r2) r2.textContent = sayi;
-  }
-  window.a2TalepGonder = function() {
-    let kim = document.getElementById("a2TalepKim").value.trim();
-    let ebat = document.getElementById("a2TalepEbat").value.trim();
-    let not = document.getElementById("a2TalepNot").value.trim();
-    if (!not) return alert("Lütfen talep açıklamasını yazın.");
-    a2Talepler.unshift({ id: Date.now(), tarih: new Date().toLocaleString("tr-TR"), kim: kim || "Personel", ebat: ebat || "-", not: not });
-    localStorage.setItem("a2_talepler_ek", JSON.stringify(a2Talepler));
-    if (typeof fbUrl !== "undefined" && fbUrl) {
-      fetch(fbUrl.replace(/\/$/, "") + "/talepler_ek.json", { method: "PUT", body: JSON.stringify(a2Talepler) }).catch(() => {});
-    }
-    ["a2TalepKim", "a2TalepEbat", "a2TalepNot"].forEach(id => document.getElementById(id).value = "");
-    a2TalepListeCiz();
-    alert("Talebiniz kaydedildi!");
-  };
-  window.a2TalepSil = function(id) {
-    if (typeof yetkiliMod !== "undefined" && !yetkiliMod) return alert("Talep kapatmak için Yönetici Kilidini açın!");
-    a2Talepler = a2Talepler.filter(x => x.id !== id);
-    localStorage.setItem("a2_talepler_ek", JSON.stringify(a2Talepler));
-    if (typeof fbUrl !== "undefined" && fbUrl) {
-      fetch(fbUrl.replace(/\/$/, "") + "/talepler_ek.json", { method: "PUT", body: JSON.stringify(a2Talepler) }).catch(() => {});
-    }
-    a2TalepListeCiz();
-  };
-  function a2TalepListeCiz() {
-    a2TalepRozetYenile();
-    let alan = document.getElementById("a2TalepListe"); if (!alan) return;
-    alan.innerHTML = a2Talepler.map(t => `<div style="padding:7px;border:1px solid #cbd5e1;border-left:4px solid #f59e0b;border-radius:5px;margin-bottom:5px"><b>${t.ebat}</b> — <small>${t.kim} (${t.tarih})</small><div style="margin-top:3px">${t.not}</div>${(typeof yetkiliMod !== "undefined" && yetkiliMod) ? `<button onclick="a2TalepSil(${t.id})" style="margin-top:4px;padding:3px 7px;background:#16a34a;color:#fff;border:none;border-radius:4px;cursor:pointer">✓ Tamamlandı</button>` : ""}</div>`).join("") || '<div style="color:#64748b">Bekleyen talep yok.</div>';
-  }
-
-  window.a2PwaKurulumBilgi = function() {
-    alert("📲 Uygulamayı Telefona Yükleme:\n\n• Android (Chrome): Sağ üstteki üç nokta (⋮) menüsüne dokunun > 'Ana ekrana ekle' veya 'Uygulamayı yükle' seçin.\n• iPhone / iPad (Safari): Alt ortadaki Paylaş (□↑) simgesine dokunun > 'Ana Ekrana Ekle' seçin.");
+  document.getElementById("a2BtnPwa").onclick = () => {
+    menuPanel.classList.remove("acik");
+    alert("📲 Telefona Yükleme:\n• Android (Chrome): Sağ üst (⋮) > 'Ana ekrana ekle'\n• iPhone (Safari): Alt Paylaş (□↑) > 'Ana Ekrana Ekle'");
   };
 
-  // Madde 1: Kırmızı başlıklı yüksek çözünürlüklü WhatsApp PNG tablo çıktısı
+  // Güncelle butonu -> Kırmızı başlıklı Tablo Formuna aktar & WhatsApp PNG al
+  let duzenlenenId = null;
   document.addEventListener("click", function(e) {
-    let btn = e.target.closest("button");
-    if (btn && btn.textContent && btn.textContent.includes("Raporu Resim İndir")) {
-      setTimeout(function() {
-        let sonRapor = (typeof raporlar !== "undefined" && Array.isArray(raporlar) && raporlar[0]) ? raporlar[0] : null;
-        if (!sonRapor || typeof html2canvas === "undefined") return;
-        let kutu = document.createElement("div");
-        kutu.style.cssText = "position:fixed;left:-9999px;top:0;width:760px;background:#fff;padding:18px;font-family:Arial,sans-serif;color:#0f172a;";
-        kutu.innerHTML = `<div style="background:#c8102e;color:#fff;padding:12px 16px;font-weight:900;font-size:18px;border-radius:6px 6px 0 0;display:flex;justify-content:space-between"><span>KOCAER HADDECİLİK A.Ş. — A2 YOLLUKHANE</span><span>${sonRapor.tarih || ""}</span></div><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th style="background:#f1f5f9;padding:8px;border:1px solid #94a3b8;width:28%;text-align:left">Rapor Türü / Vardiya</th><td style="padding:8px;border:1px solid #94a3b8;font-weight:bold">${sonRapor.tur || "Günlük Rapor"} — ${sonRapor.vardiya || "-"}</td></tr><tr><th style="background:#f1f5f9;padding:8px;border:1px solid #94a3b8;text-align:left">Hazırlayan Personel</th><td style="padding:8px;border:1px solid #94a3b8;font-weight:bold">${sonRapor.personel || "-"}</td></tr><tr><th style="background:#f1f5f9;padding:8px;border:1px solid #94a3b8;text-align:left;vertical-align:top">Vardiya Notları</th><td style="padding:10px;border:1px solid #94a3b8;white-space:pre-line;font-weight:700;color:#000">${sonRapor.metin || ""}</td></tr></table>`;
-        document.body.appendChild(kutu);
-        html2canvas(kutu, { scale: 2, backgroundColor: "#ffffff" }).then(c => {
-          let a = document.createElement("a"); a.download = "Kocaer_A2_Tablo_Rapor_" + (sonRapor.tarih || "Vardiya") + ".png"; a.href = c.toDataURL("image/png"); a.click();
-          document.body.removeChild(kutu);
-        });
-      }, 250);
-    }
-  });
-
-  // Madde 2 ("YAKILAN" -> "TAKILAN") ve Madde 3 (Salt okunur modda rapor kaydetme kilidi açma)
-  setInterval(function() {
-    document.querySelectorAll("#liste, .kart, td, div").forEach(el => {
-      if (el.children.length === 0 && el.textContent && el.textContent.includes("YAKILAN")) {
-        el.textContent = el.textContent.replace(/YAKILAN/g, "TAKILAN");
-      }
-    });
-    // Salt okunur modda vardiya raporu alanlarının disabled kilidini kaldır
-    ["rTarih", "rVardiya", "rTur", "rPersonel", "rMetin"].forEach(id => {
-      let el = document.getElementById(id);
-      if (el && el.disabled) el.disabled = false;
-    });
-  }, 1500);
-
-  // Madde 7: 30 saniyede bir sessiz arka plan bulut senkronizasyonu
-  setInterval(function() {
-    if (typeof bulutBagla === "function") {
-      bulutBagla(true);
-    }
-    if (typeof fbUrl !== "undefined" && fbUrl) {
-      fetch(fbUrl.replace(/\/$/, "") + "/talepler_ek.json").then(r => r.json()).then(d => {
-        if (Array.isArray(d)) { a2Talepler = d; localStorage.setItem("a2_talepler_ek", JSON.stringify(d)); a2TalepRozetYenile(); }
-      }).catch(() => {});
-    }
-    let bilgi = document.getElementById("a2SessizSyncBilgi");
-    if (bilgi) bilgi.textContent = "Son Sync: " + new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  }, 30000);
-
-  a2TalepRozetYenile();
-  // 1 & 2: Sadece sol kenardaki dikey şeritleri ve sağ alttaki "Uygulamayı Telefona Yükle" butonunu gizle
-  function a2FazlaliklariTemizle() {
-    document.querySelectorAll("button, div, a, span").forEach(function(el) {
-      let txt = (el.textContent || "").trim();
-      if (txt.includes("Uygulamayı Telefona Yükle") && el.offsetHeight > 0 && el.offsetHeight < 70 && el.offsetWidth < 320) {
-        el.style.setProperty("display", "none", "important");
-      }
-      if ((txt.includes("Envanter Listesi") || txt.includes("Vardiya Rapor Formu")) && el.offsetWidth > 0 && el.offsetWidth < 65) {
-        el.style.setProperty("display", "none", "important");
-      }
-    });
-  }
-
-  // 3: Kırmızı Başlıklı Günlük / Haftalık Tablo Formunu 3. Bölüme Güvenle Yerleştir
-  function a2TabloFormunuAnaSayfayaTasi() {
-    a2FazlaliklariTemizle();
-    let rfCekmece = document.getElementById("raporCekmece") || Array.from(document.querySelectorAll("div")).find(d =>
-      d.querySelector("table") && (d.textContent || "").includes("KASA VE YOLLUK RAPOR FORMU") && d.offsetWidth < window.innerWidth * 0.99
-    );
-    let bolum3Baslik = Array.from(document.querySelectorAll("h2, h3, b, div")).find(x =>
-      x.children.length === 0 && (x.textContent || "").includes("3. Vardiya Planlama")
-    );
-
-    if (rfCekmece && bolum3Baslik) {
-      let bolum3Kart = bolum3Baslik.closest(".kart") || bolum3Baslik.parentElement;
-      if (bolum3Kart && !rfCekmece.contains(bolum3Kart)) {
-        rfCekmece.style.cssText = "position:static !important; left:auto !important; right:auto !important; top:auto !important; width:100% !important; max-width:100% !important; height:auto !important; max-height:none !important; transform:none !important; display:block !important; visibility:visible !important; opacity:1 !important; box-shadow:none !important; z-index:1 !important; margin-bottom:14px;";
-        rfCekmece.querySelectorAll("button").forEach(b => {
-          if ((b.textContent || "").includes("Kapat")) b.style.display = "none";
-        });
-        // Sadece eski düz metin rapor textarea'sını ve eski kaydet satırını gizle, tabloya dokunma
-        bolum3Kart.querySelectorAll("textarea").forEach(ta => {
-          if (!rfCekmece.contains(ta)) {
-            let satirKutu = ta.closest("div");
-            if (satirKutu && satirKutu !== bolum3Kart) satirKutu.style.display = "none";
-          }
-        });
-        if (bolum3Kart.firstChild !== rfCekmece) {
-          bolum3Kart.insertBefore(rfCekmece, bolum3Kart.firstChild);
-        }
-      }
-    }
-
-    document.querySelectorAll("#a2KompaktMenu .a2-menu-item").forEach(btn => {
-      if (btn.textContent.includes("Vardiya Raporu") || btn.textContent.includes("Kasa & Yolluk")) {
-        btn.innerHTML = "📋 Günlük / Haftalık Tablo Rapor Formu";
-        btn.onclick = function() {
-          a2MenuAcKapa();
-          let hedef = rfCekmece || bolum3Baslik;
-          if (hedef) hedef.scrollIntoView({ behavior: "smooth", block: "start" });
-        };
-      }
-    });
-  }
-
-  // 4 & 5: Turuncu "Güncelle" butonu, Kaydet ve WhatsApp PNG çıktısı (fonksiyon adına bağımsız doğrudan yakalama)
-  let duzenlenenRaporId = null;
-
-  document.addEventListener("click", function(e) {
-    let btn = e.target.closest("button");
+    const btn = e.target.closest("button");
     if (!btn) return;
-    let txt = (btn.textContent || "").trim();
+    const txt = (btn.textContent || "").trim();
 
-    // Turuncu "Güncelle" butonuna basıldığında (rapor listesi içindeki)
     if (txt === "Güncelle" && !btn.closest("#raporCekmece")) {
-      e.stopImmediatePropagation();
-      e.preventDefault();
+      e.stopImmediatePropagation(); e.preventDefault();
+      const kart = btn.closest("[id^='raporKart_']") || btn.parentElement.parentElement;
+      const kayit = (typeof raporlar !== "undefined") ? raporlar.find(r => (kart.id && String(r.id) === kart.id.replace("raporKart_", "")) || (r.metin && kart.textContent.includes(r.metin.slice(0, 30)))) : null;
+      const rf = document.getElementById("raporCekmece");
+      if (!kayit || !rf) return;
 
-      let kart = btn.closest("[id^='raporKart_']") || btn.parentElement.parentElement;
-      let kartMetni = (kart ? kart.textContent : "").trim();
-      let idAttr = (btn.getAttribute("onclick") || "").match(/\d+/);
-      let kayit = null;
+      duzenlenenId = kayit.id;
+      Array.from(rf.querySelectorAll("button")).find(b => b.textContent.includes("Günlük Vardiya"))?.click();
+      Array.from(rf.querySelectorAll("button")).find(b => b.textContent.includes("Formu Temizle"))?.click();
 
-      if (typeof raporlar !== "undefined" && Array.isArray(raporlar)) {
-        if (idAttr) kayit = raporlar.find(r => String(r.id) === idAttr[0]);
-        if (!kayit && kart && kart.id) kayit = raporlar.find(r => String(r.id) === kart.id.replace("raporKart_", ""));
-        if (!kayit) kayit = raporlar.find(r => r.metin && kartMetni.includes(r.metin.slice(0, 30)));
-      }
-      if (!kayit) return;
+      setTimeout(() => {
+        rf.scrollIntoView({ behavior: "smooth" });
+        const tInp = rf.querySelector("input[type='date']");
+        const vSel = rf.querySelector("select");
+        const pInp = Array.from(rf.querySelectorAll("input[type='text']")).find(i => (i.placeholder || "").includes("Vardiya"));
+        if (tInp && kayit.tarih) tInp.value = kayit.tarih;
+        if (vSel && kayit.vardiya) vSel.value = kayit.vardiya;
+        if (pInp && kayit.personel) pInp.value = kayit.personel;
 
-      duzenlenenRaporId = kayit.id;
-      let rfCekmece = document.getElementById("raporCekmece") || Array.from(document.querySelectorAll("div")).find(d => d.querySelector("table") && (d.textContent || "").includes("KASA VE YOLLUK RAPOR FORMU"));
-      if (!rfCekmece) return;
-
-      let sekme1 = Array.from(rfCekmece.querySelectorAll("button")).find(b => (b.textContent || "").includes("Günlük Vardiya Raporu"));
-      if (sekme1) sekme1.click();
-      let temizleBtn = Array.from(rfCekmece.querySelectorAll("button")).find(b => (b.textContent || "").includes("Formu Temizle"));
-      if (temizleBtn) temizleBtn.click();
-
-      setTimeout(function() {
-        rfCekmece.scrollIntoView({ behavior: "smooth", block: "start" });
-
-        let tarihInp = rfCekmece.querySelector("input[type='date']");
-        let vardiyaSel = rfCekmece.querySelector("select");
-        let personelInp = Array.from(rfCekmece.querySelectorAll("input[type='text']")).find(i => (i.placeholder || "").includes("Vardiya"));
-        if (tarihInp && kayit.tarih) tarihInp.value = kayit.tarih;
-        if (vardiyaSel && kayit.vardiya) vardiyaSel.value = kayit.vardiya;
-        if (personelInp && kayit.personel) personelInp.value = kayit.personel;
-
-        let satirlar = (kayit.metin || "").split("\n");
-        let tabloSatirlari = Array.from(rfCekmece.querySelectorAll("table tr")).filter(tr => tr.querySelectorAll("input").length >= 2);
-        let aciklamaSatirlari = [];
-
-        satirlar.forEach(s => {
-          let temiz = s.trim();
-          if (!temiz) return;
-          temiz.split("|").forEach(parca => {
-            let p = parca.trim();
-            let m = p.match(/^([^:]+):\s*(.+?)\s*\((\d+)\s*Adet\)(?:\s*\[([^\]]*)\])?/i);
-            if (m) {
-              let turAd = m[1].trim().toUpperCase();
-              let ebatAd = m[2].trim();
-              let adetVal = m[3].trim();
-              let saatler = (m[4] || "").split("-");
-              let hedefTr = tabloSatirlari.find(tr => (tr.cells[0]?.textContent || "").trim().toUpperCase() === turAd);
-              if (hedefTr) {
-                let inps = hedefTr.querySelectorAll("input");
-                if (inps[0]) inps[0].value = ebatAd;
-                if (inps[1]) inps[1].value = adetVal;
-                if (inps[2] && saatler[0]) inps[2].value = saatler[0].trim();
-                if (inps[3] && saatler[1]) inps[3].value = saatler[1].trim();
-                return;
-              }
+        const satirlar = Array.from(rf.querySelectorAll("table tr")).filter(tr => tr.querySelectorAll("input").length >= 2);
+        const notlar = [];
+        (kayit.metin || "").split("\n").forEach(s => s.split("|").forEach(p => {
+          const parca = p.trim();
+          if (!parca) return;
+          const m = parca.match(/^([^:]+):\s*(.+?)\s*\((\d+)\s*Adet\)(?:\s*\[([^\]]*)\])?/i);
+          if (m) {
+            const tr = satirlar.find(r => (r.cells[0]?.textContent || "").trim().toUpperCase() === m[1].trim().toUpperCase());
+            if (tr) {
+              const inps = tr.querySelectorAll("input");
+              const saat = (m[4] || "").split("-");
+              if (inps[0]) inps[0].value = m[2].trim();
+              if (inps[1]) inps[1].value = m[3].trim();
+              if (inps[2] && saat[0]) inps[2].value = saat[0].trim();
+              if (inps[3] && saat[1]) inps[3].value = saat[1].trim();
+              return;
             }
-            if (p) aciklamaSatirlari.push(p.replace(/^\*+\s*/, ""));
-          });
-        });
-
-        let notArea = rfCekmece.querySelector("textarea");
-        if (notArea) notArea.value = aciklamaSatirlari.join("\n");
+          }
+          notlar.push(parca.replace(/^\*+\s*/, ""));
+        }));
+        const ta = rf.querySelector("textarea");
+        if (ta) ta.value = notlar.join("\n");
       }, 80);
     }
 
-    // Güncelleme kaydı tamamlandığında eski kaydı silip güncel halini buluta yaz
-    if ((txt.includes("Günlük Raporu Kaydet") || txt.includes("Haftalık Raporu Kaydet")) && duzenlenenRaporId !== null) {
-      let silinecekId = duzenlenenRaporId;
-      duzenlenenRaporId = null;
-      setTimeout(function() {
-        if (typeof raporlar !== "undefined" && Array.isArray(raporlar)) {
-          raporlar = raporlar.filter(r => String(r.id) !== String(silinecekId));
+    if ((txt.includes("Günlük Raporu Kaydet") || txt.includes("Haftalık Raporu Kaydet")) && duzenlenenId !== null) {
+      const silId = duzenlenenId; duzenlenenId = null;
+      setTimeout(() => {
+        if (typeof raporlar !== "undefined") {
+          raporlar = raporlar.filter(r => String(r.id) !== String(silId));
           if (typeof kaydet === "function") kaydet(true, false);
           if (typeof raporCiz === "function") raporCiz();
         }
       }, 400);
     }
 
-    // Tablo formundaki "Raporu Resim İndir / WhatsApp" butonundan yüksek çözünürlüklü PNG indir
-    if (txt.includes("Raporu Resim İndir / WhatsApp")) {
-      let hedefForm = btn.closest("#raporCekmece") || Array.from(document.querySelectorAll("div")).find(d => d.querySelector("table") && d.contains(btn));
-      if (hedefForm && typeof html2canvas !== "undefined") {
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        let altBtnBar = btn.parentElement;
-        if (altBtnBar) altBtnBar.style.visibility = "hidden";
-        html2canvas(hedefForm, { scale: 2, backgroundColor: "#ffffff", useCORS: true }).then(canvas => {
-          if (altBtnBar) altBtnBar.style.visibility = "visible";
-          let a = document.createElement("a");
-          let tarihVal = hedefForm.querySelector("input[type='date']")?.value || new Date().toISOString().slice(0, 10);
-          a.download = "Kocaer_A2_Vardiya_Raporu_" + tarihVal + ".png";
-          a.href = canvas.toDataURL("image/png");
-          a.click();
-        }).catch(() => {
-          if (altBtnBar) altBtnBar.style.visibility = "visible";
-        });
+    if (txt.includes("Raporu Resim İndir / WhatsApp") && btn.closest("#raporCekmece")) {
+      e.stopImmediatePropagation(); e.preventDefault();
+      const rf = document.getElementById("raporCekmece");
+      if (rf && typeof html2canvas !== "undefined") {
+        const bar = btn.parentElement;
+        if (bar) bar.style.visibility = "hidden";
+        html2canvas(rf, { scale: 2, backgroundColor: "#ffffff" }).then(c => {
+          if (bar) bar.style.visibility = "visible";
+          const a = document.createElement("a");
+          a.download = "Kocaer_A2_Rapor_" + (rf.querySelector("input[type='date']")?.value || "Vardiya") + ".png";
+          a.href = c.toDataURL("image/png"); a.click();
+        }).catch(() => { if (bar) bar.style.visibility = "visible"; });
       }
     }
   }, true);
 
-  setTimeout(a2TabloFormunuAnaSayfayaTasi, 350);
-  setInterval(a2FazlaliklariTemizle, 1500);
+  setTimeout(tabloFormunuYerlestir, 350);
+  setInterval(temizle, 1500);
 })();
-</script>
-})();
-</script>})();
 </script>
 </body>
 </html>
