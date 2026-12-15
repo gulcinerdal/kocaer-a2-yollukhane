@@ -2257,6 +2257,120 @@ function pwaUygulamaYukle() {
   }, 30000);
 
   a2TalepRozetYenile();
+  // 1 & 2: Sol kenardaki iki dikey şeridi ve sağ alttaki "Uygulamayı Telefona Yükle" şeridini tamamen kaldır
+  function a2FazlaliklariTemizle() {
+    document.querySelectorAll("button, div, a, span").forEach(function(el) {
+      let txt = (el.textContent || "").trim();
+      if (txt === "Uygulamayı Telefona Yükle" || (txt.includes("Uygulamayı Telefona Yükle") && el.children.length <= 1)) {
+        el.remove();
+      }
+      if ((txt === "Envanter Listesi" || txt === "Vardiya Rapor Formu") && el.offsetWidth > 0 && el.offsetWidth < 60) {
+        el.style.display = "none";
+      }
+    });
+  }
+
+  // 3: 3. Bölümdeki düz metin kartını kaldırıp yerine doğrudan resimlerdeki Kırmızı Başlıklı Tablo Rapor Formunu yerleştir
+  function a2TabloFormunuAnaSayfayaTasi() {
+    a2FazlaliklariTemizle();
+    let rfCekmece = document.getElementById("raporCekmece") || Array.from(document.querySelectorAll("div")).find(d =>
+      (d.textContent || "").includes("KASA VE YOLLUK RAPOR FORMU") && d.querySelector("table")
+    );
+    let bolum3Baslik = Array.from(document.querySelectorAll("h2, h3, b, div")).find(x =>
+      x.children.length === 0 && (x.textContent || "").includes("3. Vardiya Planlama")
+    );
+
+    if (rfCekmece && bolum3Baslik) {
+      let bolum3Kart = bolum3Baslik.closest(".kart") || bolum3Baslik.parentElement;
+      // Çekmece stilini sıfırla ve normal sayfa kartı haline getir
+      rfCekmece.style.cssText = "position:static !important; left:auto !important; top:auto !important; width:100% !important; max-width:100% !important; height:auto !important; transform:none !important; display:block !important; box-shadow:none !important; z-index:1 !important; margin-bottom:12px;";
+      // Çekmecedeki "X Kapat" butonunu gizle
+      rfCekmece.querySelectorAll("button").forEach(b => {
+        if ((b.textContent || "").includes("Kapat")) b.style.display = "none";
+      });
+      // Eski düz metin giriş kutularını gizle, sadece kayıtlı rapor listesi altta kalsın
+      Array.from(bolum3Kart.children).forEach(c => {
+        if (c.id !== "raporListe" && !c.querySelector("#raporListe") && c !== rfCekmece) {
+          c.style.display = "none";
+        }
+      });
+      if (bolum3Kart.firstChild !== rfCekmece) {
+        bolum3Kart.insertBefore(rfCekmece, bolum3Kart.firstChild);
+      }
+    }
+
+    // Menüdeki "Vardiya Raporuna Git" butonunu bu forma kaydıracak şekilde güncelle
+    document.querySelectorAll("#a2KompaktMenu .a2-menu-item").forEach(btn => {
+      if (btn.textContent.includes("Vardiya Raporu") || btn.textContent.includes("Kasa & Yolluk")) {
+        btn.innerHTML = "📋 Günlük / Haftalık Tablo Rapor Formu";
+        btn.onclick = function() {
+          a2MenuAcKapa();
+          if (rfCekmece) rfCekmece.scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+      }
+    });
+  }
+
+  // 4: Kayıtlı bir raporda "Düzenle" butonuna basıldığında bilgileri yukarıdaki Tablo Formuna yükle ve buluta güncelle
+  let duzenlenenRaporId = null;
+  document.addEventListener("click", function(e) {
+    let btn = e.target.closest("button");
+    if (!btn) return;
+    let txt = (btn.textContent || "").trim();
+
+    if (txt.includes("Düzenle") && btn.closest("[id^='raporKart_']")) {
+      e.stopImmediatePropagation();
+      let kart = btn.closest("[id^='raporKart_']");
+      let id = Number(kart.id.replace("raporKart_", ""));
+      let kayit = (typeof raporlar !== "undefined" && Array.isArray(raporlar)) ? raporlar.find(r => r.id === id) : null;
+      if (!kayit) return;
+
+      duzenlenenRaporId = id;
+      let rfCekmece = document.getElementById("raporCekmece") || Array.from(document.querySelectorAll("div")).find(d => (d.textContent || "").includes("KASA VE YOLLUK RAPOR FORMU"));
+      if (rfCekmece) {
+        rfCekmece.scrollIntoView({ behavior: "smooth", block: "start" });
+        let tarihInp = rfCekmece.querySelector("input[type='date']");
+        let vardiyaSel = rfCekmece.querySelector("select");
+        let personelInp = Array.from(rfCekmece.querySelectorAll("input[type='text']")).find(i => (i.placeholder || "").includes("Vardiya"));
+        let notArea = rfCekmece.querySelector("textarea");
+        if (tarihInp && kayit.tarih) tarihInp.value = kayit.tarih;
+        if (vardiyaSel && kayit.vardiya) vardiyaSel.value = kayit.vardiya;
+        if (personelInp && kayit.personel) personelInp.value = kayit.personel;
+        if (notArea) notArea.value = kayit.metin || "";
+        alert("Kayıt yukarıdaki form alanına yüklendi. Değişikliği yapıp 'Raporu Kaydet' butonuna bastığınızda bulutta güncellenecektir.");
+      }
+    }
+
+    // Güncelleme modundaysa eski kaydı yenisiyle değiştirip buluta kaydet
+    if ((txt.includes("Raporu Kaydet") || txt.includes("Haftalık Raporu Kaydet")) && duzenlenenRaporId !== null) {
+      setTimeout(function() {
+        if (typeof raporlar !== "undefined" && Array.isArray(raporlar)) {
+          raporlar = raporlar.filter(r => r.id !== duzenlenenRaporId);
+          duzenlenenRaporId = null;
+          if (typeof kaydet === "function") kaydet(true, false);
+          if (typeof raporCiz === "function") raporCiz();
+        }
+      }, 300);
+    }
+
+    // 5: WhatsApp PNG çıktısını doğrudan kırmızı başlıklı tablo formunun yüksek çözünürlüklü görüntüsü olarak indir
+    if (txt.includes("Resim İndir / WhatsApp") || txt.includes("WhatsApp PNG")) {
+      let hedefTablo = btn.closest("div[id^='rf']") || btn.closest("[id^='raporKart_']") || document.getElementById("raporCekmece");
+      if (hedefTablo && typeof html2canvas !== "undefined") {
+        setTimeout(function() {
+          html2canvas(hedefTablo, { scale: 2, backgroundColor: "#ffffff" }).then(canvas => {
+            let a = document.createElement("a");
+            a.download = "Kocaer_A2_Rapor_" + new Date().toISOString().slice(0,10) + ".png";
+            a.href = canvas.toDataURL("image/png");
+            a.click();
+          });
+        }, 150);
+      }
+    }
+  }, true);
+
+  setTimeout(a2TabloFormunuAnaSayfayaTasi, 350);
+  setInterval(a2FazlaliklariTemizle, 1500);
 })();
 </script>
 </body>
