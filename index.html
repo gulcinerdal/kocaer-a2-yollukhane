@@ -213,7 +213,7 @@
       <input type="text" id="rPersonel" placeholder="Vardiya Personelleri (Örn: Eşref, Gülçin)" style="flex:1;min-width:220px">
     </div>
     <div class="satir">
-      <textarea id="rMetin" rows="2" placeholder="Vardiyada hazırlanan kasalar, devredilen işler, eksik sıyırıcı veya arıza notları..." style="width:100%"></textarea>
+      <textarea id="rMetin" rows="3" placeholder="Vardiyada hazırlanan kasalar, devredilen işler, eksik sıyırıcı veya arıza notları..." style="width:100%;font-size:16px;font-weight:bold;color:#000000;line-height:1.45;border:2px solid #64748b;"></textarea>
     </div>
     <div class="satir">
       <button id="raporKaydetBtn" class="btn-mavi" onclick="raporKaydet()">Raporu Kaydet</button>
@@ -1322,7 +1322,7 @@ function raporResimWhatsApp() {
   let maxGenislik = w - 90;
 
   let tempCtx = canvas.getContext("2d");
-  tempCtx.font = "18px 'Segoe UI', Tahoma, sans-serif";
+  tempCtx.font = "22px 'Segoe UI', Tahoma, sans-serif";
 
   (metin || "Rapor açıklaması girilmedi.").split("\n").forEach(function(paragraf) {
     let kelimeler = paragraf.split(" ");
@@ -1360,7 +1360,7 @@ function raporResimWhatsApp() {
   ctx.font = "bold 24px 'Segoe UI', Tahoma, sans-serif";
   ctx.fillText("KOCAER HADDECİLİK A.Ş. — A2 YOLLUKHANE", 40, 66);
 
-  ctx.fillStyle = "#0f172a";
+  ctx.fillStyle = "#000000";
   ctx.font = "bold 18px 'Segoe UI', Tahoma, sans-serif";
   ctx.fillText(tur.toUpperCase(), 40, 96);
 
@@ -1526,7 +1526,7 @@ function raporResimWhatsApp() {
 
     <div style="margin-top:8px;">
       <label style="font-weight:bold;font-size:12px;color:#0f172a;">*** AÇIKLAMALAR / VARDİYA NOTLARI ***</label>
-      <textarea id="rfAciklama" rows="3" placeholder="Tezgah değişimi, hazırlanan kasalar, devredilen işler..." style="width:100%;box-sizing:border-box;margin-top:4px;padding:6px;border:1px solid #94a3b8;border-radius:4px;font-size:12.5px;"></textarea>
+      <textarea id="rfAciklama" rows="4" placeholder="Tezgah değişimi, hazırlanan kasalar, devredilen işler..." style="width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border:2px solid #1e293b;border-radius:4px;font-size:16px;font-weight:bold;color:#000000;line-height:1.45;"></textarea>
     </div>
 
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
@@ -1757,7 +1757,31 @@ function rfGunlukResimIndir() {
   let aciklama = document.getElementById("rfAciklama").value || "";
   let kalemler = rfGunlukVeriTopla();
 
-  let w = 1000, h = 920;
+  let w = 1000;
+  let tempCanvas = document.createElement("canvas");
+  let tempCtx = tempCanvas.getContext("2d");
+  tempCtx.font = "bold 20px Arial";
+  let maxMetinGenislik = w - 84;
+  let aciklamaSatirlari = [];
+
+  (aciklama || "-").split("\n").forEach(function(paragraf) {
+    let kelimeler = paragraf.split(" ");
+    let satir = "";
+    kelimeler.forEach(function(k) {
+      let test = satir ? satir + " " + k : k;
+      if (tempCtx.measureText(test).width > maxMetinGenislik) {
+        if (satir) aciklamaSatirlari.push(satir);
+        satir = k;
+      } else {
+        satir = test;
+      }
+    });
+    aciklamaSatirlari.push(satir);
+  });
+
+  let aciklamaKutuYukseklik = Math.max(180, 62 + aciklamaSatirlari.length * 30);
+  let h = 720 + aciklamaKutuYukseklik;
+
   let canvas = document.createElement("canvas");
   canvas.width = w; canvas.height = h;
   let ctx = canvas.getContext("2d");
@@ -1765,56 +1789,56 @@ function rfGunlukResimIndir() {
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 3; ctx.strokeRect(14, 14, w - 28, h - 28);
 
-  ctx.fillStyle = "#c8102e"; ctx.font = "bold 20px Arial";
+  ctx.fillStyle = "#c8102e"; ctx.font = "bold 21px Arial";
   ctx.fillText("KOCAER HADDECİLİK A.Ş. — GÜNLÜK KASA VE YOLLUK VARDİYA RAPORU", 28, 46);
 
-  ctx.fillStyle = "#0f172a"; ctx.font = "bold 14px Arial";
+  ctx.fillStyle = "#000000"; ctx.font = "bold 15px Arial";
   ctx.fillText("TARİH: " + tarih + "    |    VARDİYA: " + vardiya + "    |    VARDİYA ELEMANLARI: " + personel, 28, 72);
 
-  // Tablo Başlığı
   let y = 88;
   ctx.fillStyle = "#c8102e"; ctx.fillRect(28, y, w - 56, 28);
-  ctx.fillStyle = "#ffffff"; ctx.font = "bold 12px Arial";
-  ctx.fillText("MALZEME TÜRÜ", 38, y + 18);
-  ctx.fillText("ÜRÜN / EBAT", 410, y + 18);
-  ctx.fillText("ADET", 630, y + 18);
-  ctx.fillText("BAŞLAMA", 730, y + 18);
-  ctx.fillText("BİTİŞ", 850, y + 18);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 13px Arial";
+  ctx.fillText("MALZEME TÜRÜ", 38, y + 19);
+  ctx.fillText("ÜRÜN / EBAT", 410, y + 19);
+  ctx.fillText("ADET", 630, y + 19);
+  ctx.fillText("BAŞLAMA", 730, y + 19);
+  ctx.fillText("BİTİŞ", 850, y + 19);
   y += 28;
 
   let aktifBolum = "";
   kalemler.forEach(function(item) {
     if (item.bolum !== aktifBolum) {
       aktifBolum = item.bolum;
-      ctx.fillStyle = "#fee2e2"; ctx.fillRect(28, y, w - 56, 22);
-      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1; ctx.strokeRect(28, y, w - 56, 22);
-      ctx.fillStyle = "#7f1d1d"; ctx.font = "bold 12px Arial";
-      ctx.fillText(aktifBolum, 380, y + 15);
-      y += 22;
+      ctx.fillStyle = "#fee2e2"; ctx.fillRect(28, y, w - 56, 23);
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1; ctx.strokeRect(28, y, w - 56, 23);
+      ctx.fillStyle = "#7f1d1d"; ctx.font = "bold 12.5px Arial";
+      ctx.fillText(aktifBolum, 380, y + 16);
+      y += 23;
     }
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(28, y, w - 56, 24);
-    ctx.strokeStyle = "#94a3b8"; ctx.strokeRect(28, y, w - 56, 24);
-    ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px Arial";
-    ctx.fillText(item.kalem, 36, y + 16);
-    ctx.font = "12px Arial";
-    ctx.fillText(item.urun || "-", 410, y + 16);
-    ctx.fillText(item.adet ? String(item.adet) : "-", 640, y + 16);
-    ctx.fillText(item.bas || "-", 735, y + 16);
-    ctx.fillText(item.bit || "-", 855, y + 16);
-    y += 24;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(28, y, w - 56, 25);
+    ctx.strokeStyle = "#94a3b8"; ctx.strokeRect(28, y, w - 56, 25);
+    ctx.fillStyle = "#000000"; ctx.font = "bold 12.5px Arial";
+    ctx.fillText(item.kalem, 36, y + 17);
+    ctx.fillText(item.urun || "-", 410, y + 17);
+    ctx.fillText(item.adet ? String(item.adet) : "-", 640, y + 17);
+    ctx.fillText(item.bas || "-", 735, y + 17);
+    ctx.fillText(item.bit || "-", 855, y + 17);
+    y += 25;
   });
 
-  // Açıklamalar Kutusu
-  y += 10;
+  // Açıklamalar Kutusu (İri, Kalın ve Koyu Siyah)
+  y += 12;
   ctx.fillStyle = "#f8fafc"; ctx.fillRect(28, y, w - 56, h - y - 28);
-  ctx.strokeStyle = "#0f172a"; ctx.strokeRect(28, y, w - 56, h - y - 28);
-  ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px Arial";
-  ctx.fillText("*** AÇIKLAMALAR ***", 38, y + 20);
-  ctx.font = "13px Arial";
-  let ay = y + 42;
-  (aciklama || "-").split("\n").forEach(function(satir) {
-    ctx.fillText(satir.slice(0, 115), 38, ay);
-    ay += 20;
+  ctx.strokeStyle = "#000000"; ctx.lineWidth = 2; ctx.strokeRect(28, y, w - 56, h - y - 28);
+  ctx.fillStyle = "#c8102e"; ctx.font = "bold 17px Arial";
+  ctx.fillText("*** AÇIKLAMALAR ***", 38, y + 25);
+
+  ctx.fillStyle = "#000000";
+  ctx.font = "bold 20px Arial";
+  let ay = y + 56;
+  aciklamaSatirlari.forEach(function(satir) {
+    ctx.fillText(satir, 38, ay);
+    ay += 30;
   });
 
   rfCanvasPaylas(canvas, "Kocaer_Gunluk_Vardiya_Raporu.png", "Günlük Kasa ve Yolluk Vardiya Raporu");
